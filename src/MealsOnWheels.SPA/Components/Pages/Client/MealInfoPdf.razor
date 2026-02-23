@@ -1,0 +1,75 @@
+﻿@using MealsOnWheels.SPA.Components.Pages.Client.BaseClass
+
+
+@inherits AddClientBase
+<div style="position: absolute; top: -9999px; left: -9999px;">
+    <div id="mealInfo123" style="width: 100%; padding: 20px; border: 1px solid black; background: #fff;">
+
+
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Document</title>
+            <link rel="preconnect" href="https://fonts.googleapis.com">
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+            <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+            <style>
+                body {
+                    font-family: "Inter", sans-serif;
+                }
+            </style>
+        </head>
+        <body>
+            <table style="width: 100%; border-collapse: collapse; padding: 0; border: none; max-width: 800px; margin: 0 auto;">
+                <tbody>
+                    <tr>
+                        <td>
+                            <table style="width: 100%; padding: 0;">
+                                <tbody>
+                                    <tr>
+                                        @for (int i = 0; i < 3; i++)
+                                        {
+                                            bool hasData = i < mealInfoCardsPdfList.Count;
+                                            var data = hasData ? mealInfoCardsPdfList[i] : null;
+
+                                            string tdStyle = hasData
+                                            ? "border: 1px solid #000; padding: 10px; margin: 6px; width: 33.31%; height: 150px; vertical-align: baseline;"
+                                            : "padding: 10px; width: 33.33%; height: 150px; vertical-align: baseline;";
+
+                                            <td style="@tdStyle">
+                                                @if (hasData)
+                                                {
+                                                    <table style="width: 100%; border-collapse: collapse; padding: 0; border: none;">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td style="text-align: right;">
+                                                                    <p style="text-align: right; color: #000; font-size: 16px; line-height: normal; font-weight: 700; margin: 0; border: 1px solid #000; padding: 6px; display: inline-block;">
+                                                                        @DateTime.Now.ToString("dd MMMM yy, dddd")
+                                                                    </p>
+                                                                </td>
+                                                            </tr>
+                                                            <tr><td style="height: 6px;"></td></tr>
+                                                            <tr><td><p style="color: #000; margin: 0; font-size: 14px;">@data.RouteName</p></td></tr>
+                                                            <tr><td><p style="color: #000; margin: 0; font-size: 14px;">@data.FirstName</p></td></tr>
+                                                            <tr><td><p style="color: #000; margin: 0; font-size: 14px;">@data.Quantity @data.MealCategory - @data.MealName</p></td></tr>
+                                                            <tr><td><p style="color: #000; margin: 0; font-size: 14px;">@data.SpecialInstructions</p></td></tr>
+                                                        </tbody>
+                                                    </table>
+                                                }
+                                            </td>
+                                        }
+                                    </tr>
+
+
+
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </body>
+    </html>
+</div>
+</div>

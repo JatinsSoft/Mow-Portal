@@ -1,0 +1,155 @@
+﻿@page "/route"
+@using MealsOnWheels.SPA.Components.Pages.Pagination
+@using MealsOnWheels.SPA.Components.Pages.Masters.Routes.BaseClass
+@inherits RoutesBase
+@using MealsOnWheels.SPA.Components.Pages.Common
+<CustomDialog @ref="ConfirmDialogRef" Message="Are you sure you want to deactivate this Route?" OnClose="@OnConfirmDelete" />
+
+<div class="dashboard_data">
+    <div class="heading_wrapper">
+        <h2 class="common_heading">Route</h2>
+        <div class="btn_switch_container">
+            <div class="common_switch_container">
+
+                <div class="form-check form-switch">
+                    <label class="form-check-label" for="flexSwitchCheckDefault">Show only active Route</label>
+                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault" checked="@isActive" @onchange="ToggleActive">
+                </div>
+
+            </div>
+
+            <div class="common_select">
+                <select class="form-select" @oninput="e => searchKitchenInput = e.Value?.ToString() ?? string.Empty" @onchange="SearchBykitchen">
+                    <option value="">Select Kitchen</option>
+                    @foreach (var kitchenName in kitchenDataList.Select(kitchen => kitchen.KitchenName))
+                    {
+                        <option value="@kitchenName">@kitchenName</option>
+                    }
+                </select>
+            </div>
+            <div class="search_input">
+                <img src="./images/search.svg" alt="search" class="search_icon">
+                <input type="text" @oninput="HandleInput" @onkeydown="HandleKeyDown" class="form-control" placeholder="Search Route Name" aria-label="default input example">
+            </div>
+            @if (isAuthorized)
+            {
+                <button class="common_btn" @onclick="CreateRoute">
+                    <img src="./images/plus-solid.svg" alt="plus solid">
+                    <span>
+                        Add New Routes
+                    </span>
+
+                </button>
+            }
+
+        </div>
+    </div>
+    @if (totalRecords == 0)
+    {
+        <div class="no_data_found_container">
+            <img src="images/new_no_data_found.svg" alt="" />
+            <div class="common_txt">No Data Found</div>
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered common_table">
+            <thead>
+
+            <tr>
+                <th scope="col">
+                    Routes Name
+                </th>
+                <th scope="col">Driver Association</th>
+                <th scope="col">Status</th>
+                <th scope="col">Kitchen Name</th>
+                <th scope="col" class="w-120">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+
+
+                @foreach (var route in routesDataList)
+                {
+                    <tr>
+                        <td data-label="Route Name">@route.RouteName</td>
+                        <td data-label="Driver Association">@route.DriverAsscoationName</td>
+                        <td data-label="Status" class="status_txt @(route.Status?.ToLower() == StatusType.ActiveStatus.GetDescription().ToLower() ? "active_status" : "in_active_status")">@route.Status</td>
+                        <td data-label="Kitchen Name">@route.KitchenName.ToString()</td>
+                        <td data-label="Actions">
+                            <div class="common_links_container">
+                                @if (isAuthorized)
+                                {
+                                <Tooltip Title="Edit">
+                                    <NavLink class="table_action_btn cursor_btn" @onclick="()=>Edit(route)">
+                                        <img src="./images/pen-solid.svg" alt="edit">
+                                    </NavLink>
+                                </Tooltip>
+                                }
+                                <Tooltip Title="View">
+                                    <NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => ViewRoute(route)">
+                                        <img src="./images/eye-solid.svg" alt="View">
+                                    </NavLink>
+                                </Tooltip>
+                                @if (isAuthorized)
+                                {
+                                    <Tooltip Title="Deactive">
+                                        <a class="table_action_btn ml-16 @(route.Status?.ToLower() == StatusType.ActiveStatus.GetDescription().ToLower() ? "" : "table_action_btn cursor_btn disabled_action")"
+                                           @onclick="() => { if (route.Status?.ToLower() == StatusType.ActiveStatus.GetDescription().ToLower()) ShowDeleteConfirm(route.Id); }">
+                                            <img src="./images/xmark-solid.svg" alt="deactive">
+                                        </a>
+                                    </Tooltip>
+                                }
+
+                            </div>
+
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+        <!-- <button class="primary_btn mow_common_btn">Load More</button> -->
+        <button class="secondary_btn mow_common_btn w-100" @onclick=SelectedPage>
+            @if (isDataLoading)
+
+            {
+                <img src="./images/spinner-solid.svg" alt="Spinner">
+                <span>
+                    Loading...
+                </span>
+            }
+
+            else if (routesDataList!.Count != totalRecords)
+            {
+                <img src="./images/spinner-solid.svg" alt="Spinner">
+                <span>
+                    Show more...
+                </span>
+            }
+
+            else
+            {
+                <span>
+                    No more data...
+                </span>
+            }
+
+        </button>
+    }
+
+  
+  
+    <br />
+    <!------ table pagination start-------->
+    <!------ table pagination end-------->
+        </div>
+
+
+	 
+
+ 
+  
+
+
+

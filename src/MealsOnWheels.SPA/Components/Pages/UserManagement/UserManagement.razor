@@ -1,0 +1,112 @@
+﻿@page "/usermanagement"
+@using MealsOnWheels.SPA.Components.Pages.Pagination
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Pages.UserManagement.BaseClass
+@inherits UserManagementBase
+
+<div class="dashboard_data">
+	<CustomDialog @ref="confirmDialogRef" Message=@ToastMessagesList.DeactiveUserConfirmation.GetDescription() OnClose="@OnConfirmDelete" AlertTitle="Confirmation" />
+	<div class="heading_wrapper">
+		<h2 class="common_heading">User Management</h2>
+		<div class="btn_switch_container">
+			<div class="common_switch_container">
+				<div class="form-check form-switch">
+					<label class="form-check-label" for="flexSwitchCheckDefault">Show Only Active Users</label>
+					<input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault" checked="@isActive" @onchange="ToggleActive">
+				</div>
+			</div>
+			<div class="search_input">
+				<img src="./images/search.svg" alt="search" class="search_icon">
+				<input type="text" class="form-control"
+					   @oninput="HandleInput" @onkeydown="HandleKeyDown"
+					   placeholder="Search User" aria-describedby="basic-addon1" />
+			</div>
+			<button class="common_btn" @onclick="CreateUser">
+				<img src="./images/plus-solid.svg" alt="plus solid">
+				<span>
+					Add New User
+				</span>
+
+			</button>
+		</div>
+	</div>
+
+	@if (totalRecords == 0)
+	{
+		<div class="no_data_found_container">
+			<img src="images/new_no_data_found.svg" alt="" />
+			<div class="common_txt">No Data Found</div>
+		</div>
+	}
+	else{
+	<table class="table table-bordered common_table">
+		<thead>
+			<tr>
+				<th scope="col">User Details</th>
+				<th scope="col" class='w-120'>Actions</th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach (var user in userDataList)
+			{
+				<tr>
+					<td data-label="User Details">
+						<div class="user_details_container">
+							<div class="user_initials">
+								@{
+									var parts = (user.FullName ?? "").Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+									string initials;
+									if (parts.Length >= 2)
+										initials = $"{parts[0][0]}{parts[^1][0]}";
+									else if (parts.Length == 1)
+										initials = parts[0].Length >= 2 ? parts[0].Substring(0, 2) : $"{parts[0][0]}_";
+									else
+										initials = "NA";
+								}
+									@initials.ToUpper()
+							</div>
+							<div class="user_details_data">
+								<h4 class="common_sub_heading">@user.FullName</h4>
+								<p class="user_detail_txt common_txt">
+									<span>@user.Role</span>
+									<span>
+										Since @user.CreationDate?.ToString("dd MMM, yyyy")
+									</span>
+									<span>@(user.IsActive == true ? StatusType.ActiveStatus.GetDescription() : StatusType.InActiveStatus.GetDescription())</span>
+								</p>
+							</div>
+						</div>
+				</td>
+					<td data-label="Actions">
+						<div class="common_links_container">
+							<Tooltip Title="Edit">
+								<a class="table_action_btn" @onclick="() => EditUser(user)">
+									<img src="./images/pen-solid.svg" alt="edit">
+								</a>
+							</Tooltip>
+							<Tooltip Title="View">
+								<a class="table_action_btn ml-16" @onclick="() => ViewUser(user)">
+									<img src="./images/eye-solid.svg" alt="view">
+								</a>
+							</Tooltip>
+							<Tooltip Title="Deactive">
+									<a class="table_action_btn ml-16 @(user.IsActive == true ? "" : "table_action_btn cursor_btn disabled_action")"
+								@onclick="() => { if (user.IsActive == true) ShowDeleteConfirm(user); }">
+									<img src="./images/xmark-solid.svg" alt="deactive">
+								</a>
+							</Tooltip>
+						</div>
+					</td>
+			</tr>
+			}
+		</tbody>
+	</table>
+	<!-- <button class="primary_btn mow_common_btn">Load More</button> -->
+		<button class="secondary_btn mow_common_btn w-100"
+				@onclick="SelectedPage"
+				hidden="@((totalRecords <= userDataList.Count))">
+			<img src="./images/spinner-solid.svg" alt="Spinner" />
+			<span>Show more...</span>
+		</button>
+	}
+</div>

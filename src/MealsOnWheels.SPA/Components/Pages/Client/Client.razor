@@ -1,0 +1,114 @@
+﻿@page "/Client"
+@using MealsOnWheels.SPA.Components.Pages.Pagination
+@using MealsOnWheels.SPA.Components.Pages.Client.BaseClass
+@inherits ClientBase
+@using MealsOnWheels.SPA.Components.Pages.Common
+   
+<section class="home-section">
+    <div class="dashboard_data">
+        <div class="heading_wrapper">
+            <h2 class="common_heading">Client</h2>
+            <div class="btn_switch_container">
+                <div class="search_input">
+                    <img src="./images/search.svg" alt="search" class="search_icon">
+                    <input type="text"
+                    @bind="searchInput"
+                    @oninput="HandleInput"
+                           @onkeydown="HandleKeyDown"
+                    class="form-control"
+                    placeholder="Search Client Name"
+                    aria-describedby="basic-addon1" />
+                </div>
+                <button class="common_btn" @onclick="CreateClient">
+                    <img src="./images/plus-solid.svg" alt="plus solid">
+                    <span>
+                        Add New Client
+                    </span>
+                </button>
+
+              
+
+            </div>
+        </div>
+
+        <!------ table Start -------->
+        <table class="table table-bordered common_table"> 
+            <thead>
+
+                <tr>
+                    <th scope="col">MoW ID </th>
+                    <th scope="col">First Name </th>
+                    <th scope="col">Last Name</th>
+                    <th scope="col">Address1</th>
+                    <th scope="col">Suburb</th>
+                    <th scope="col">City</th>
+                    <th scope="col" class='w-120'>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                @foreach (var client in clientDataList)
+                {
+                    <tr>
+                        <td data-label="MowID">@client.UserId</td>
+                        <td data-label="First-Name">@client.FirstName</td>
+                        <td data-label="Last-Name">@client.LastName</td>
+                        <td data-label="Address1">@client.Address1</td>
+                        <td data-label="Suburb">@client.Suburb</td>
+                        <td data-label="City">@client.CityName</td>
+                        <td data-label="Actions">
+                            <div class="common_links_container">
+                                <Tooltip Title="Edit">
+                                    <a class="table_action_btn" @onclick='() => EditClient(client)'>
+                                        <img src="./images/pen-solid.svg" alt="edit">
+                                    </a>
+                                </Tooltip>
+                                <Tooltip Title="View">
+                                    <a class="table_action_btn ml-16" @onclick='() => MoreDetailsClient(client)'>
+                                        <img src="./images/eye-solid.svg" alt="view">
+                                    </a>
+                                </Tooltip>
+                               
+                            </div>
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+
+        <!-- <button class="primary_btn mow_common_btn">Load More</button> -->
+        <button class="secondary_btn mow_common_btn w-100" @onclick=SelectedPage>
+            @if (isDataLoading)
+            {
+                <img src="./images/spinner-solid.svg" alt="Spinner">
+                <span>
+                    Loading...
+                </span>
+        }
+        else if (clientDataList!.Count != totalRecords)
+        {
+                <img src="./images/spinner-solid.svg" alt="Spinner">
+                <span>
+                    Show more.
+                </span>
+        }
+        else if (clientDataList.Count == 0 && totalRecords == 0)
+        {
+                <span>
+                    No data available.
+                </span>
+            } else {
+                <span>
+                    No more data.
+                </span>
+            }
+            
+        </button>
+
+    </div>
+  
+
+</section>
+
+

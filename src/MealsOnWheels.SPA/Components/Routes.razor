@@ -1,0 +1,24 @@
+﻿<CascadingAuthenticationState>
+    <Router AppAssembly="typeof(App).Assembly">
+        <Found Context="routeData">
+            @if (routeData.PageType == typeof(Pages.Login.Login))
+            {
+                <RouteView RouteData="routeData" DefaultLayout="typeof(Pages.Login.Login)" />
+            }
+             else if (routeData.PageType == typeof(Pages.HTML.LoginPages.LoginPage)) 
+             {
+                <RouteView RouteData="routeData" DefaultLayout="typeof(Pages.HTML.LoginPages.LoginPage)" />
+            }
+            else
+            {
+                <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+            }
+            <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        </Found>
+        <NotFound>
+            <LayoutView Layout="@typeof(Layout.MainLayout)">
+                <p>Sorry, there's nothing at this address.</p>
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>

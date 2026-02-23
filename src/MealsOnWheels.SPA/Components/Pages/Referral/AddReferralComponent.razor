@@ -1,0 +1,685 @@
+﻿@page "/referral-form"
+
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Pages.Referral.BaseClass
+@inherits AddReferralBase
+
+<EditForm Model="@referralFormDto" class="row g-2" FormName="add-referral" OnValidSubmit="Save">
+    <FluentValidationValidator />
+    <div class="common_body">
+        <div class="common_form_container">
+            <div class="heading_wrapper">
+                <h2 class="common_heading ">Referral Form</h2>
+            </div>
+            <div class="row">
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="title" class="form-label">Title <span class='mandatory_label'>*</span></label>
+                        <select class="form-select" id="title" @bind="referralFormDto.Title" aria-label="Select Title" disabled="@referralViewOnly">
+                            <option value="">Select Title</option>
+                            <option value="Mr">Mr</option>
+                            <option value="Mrs">Mrs</option>
+                            <option value="Miss">Miss</option>
+                            <option value="Ms">Ms</option>
+                        </select>
+                        <ValidationMessage For="@(() => referralFormDto!.Title)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="FirstName" class="form-label">First Name <span class='mandatory_label'>*</span></label>
+                        <input type="text" class="form-control" id="FirstName" maxlength="128" @bind="referralFormDto.FirstName" placeholder='First Name' readonly="@referralViewOnly">
+                        <ValidationMessage For="@(() => referralFormDto!.FirstName)" class="errortext" />
+                    </div>
+
+
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="LastName" class="form-label">Surname <span class='mandatory_label'>*</span></label>
+                        <input type="text" class="form-control" id="LastName" maxlength="128" @bind="referralFormDto.LastName" placeholder='Surname' readonly="@referralViewOnly">
+                        <ValidationMessage For="@(() => referralFormDto!.LastName)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="Addresslineone" class="form-label">Address Line 1 <span class='mandatory_label'>*</span></label>
+                        <textarea rows="5" cols="50" maxlength="256" class="form-control" id='Addresslineone' @bind="referralFormDto.AddressLine1" placeholder="Address Line 1" readonly="@referralViewOnly"></textarea>
+                        <ValidationMessage For="@(() => referralFormDto!.AddressLine1)" class="errortext" />
+
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="Addresslinetwo" class="form-label">Address Line 2 </label>
+                        <textarea rows="5" cols="50" maxlength="256" class="form-control" id='Addresslinetwo' @bind="referralFormDto.AddressLine2" placeholder="Address Line 2" readonly="@referralViewOnly"></textarea>
+                    </div>
+                </div>
+
+            </div>
+            <div class="row">
+
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="City" class="form-label">City <span class='mandatory_label'>*</span></label>
+                        <select class="form-select" aria-label="Default select example" @onchange="OnChangedCity" disabled="@referralViewOnly">
+                            <option selected value="">Select City</option>
+                            @foreach (var user in cityList)
+                            {
+                                if (referralFormDto.City == user.Name)
+                                {
+                                    <option value="@user.Name" selected="@(referralFormDto.City == user.Name)">@user.Name</option>
+                                }
+                                else
+                                {
+                                    <option value="@user.Name">@user.Name</option>
+                                }
+                            }
+                        </select>
+                        <ValidationMessage For="@(() => referralFormDto!.City)" class="errortext" />
+
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="Zipcode" class="form-label">Post Code <span class='mandatory_label'>*</span></label>
+                        <input type="text" class="form-control" maxlength="8" id="Zipcode" @bind="referralFormDto.Zipcode" placeholder='Post Code' readonly="@referralViewOnly">
+                        <ValidationMessage For="@(() => referralFormDto!.Zipcode)" class="errortext" />
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="PhoneNumber" class="form-label">Phone Number </label>
+                        <input type="text" class="form-control" maxlength="12" id="PhoneNumber" @bind="referralFormDto.PhoneNumber" placeholder='Phone Number' readonly="@referralViewOnly">
+                        <ValidationMessage For="@(() => referralFormDto!.PhoneNumber)" class="errortext" />
+
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="EmergencyContactNumber" class="form-label">Emergency Contact Number </label>
+                        <input type="text"
+                               class="form-control"
+                               id="EmergencyContactNumber"
+                               maxlength="50"
+                               @bind="referralFormDto.EmergencyContactNumber"
+                               placeholder="Emergency Contact Number"
+                               readonly="@referralViewOnly" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="AltContact" class="form-label">Phone (Emergency Contact) </label>
+                        <input type="text"
+                               class="form-control"
+                               id="AltContact"
+                               maxlength="12"
+                               @bind="referralFormDto.AltContact"
+                               placeholder="Phone (Emergency Contact)"
+                               readonly="@referralViewOnly" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="NhiNo" class="form-label">NHI Number </label>
+                        <input type="text"
+                               class="form-control"
+                               id="NhiNo"
+                               maxlength="10"
+                               @bind="referralFormDto.NhiNo"
+                               placeholder="NHI Number"
+                               readonly="@referralViewOnly" />
+                        <ValidationMessage For="@(() => referralFormDto!.NhiNo)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="title" class="form-label">Referral Stats</label>
+                        <select class="form-select" id="title" @bind="referralFormDto.ReferralStats" aria-label="Select Referral Stats" disabled="@referralViewOnly">
+                            <option value="">Select Referral Stats</option>
+                            <option value="Short Term">Short Term</option>
+                            <option value="Med-Term">Med-Term</option>
+                            <option value="Permanent">Permanent</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="Ethnicity" class="form-label">Ethnicity <span class='mandatory_label'></span></label>
+                        <select class="form-select" aria-label="Default select example" @onchange="OnChangedEthnicity" placeholder="Select Ethnicity" disabled="@referralViewOnly">
+                            <option selected>Select Ethnicity </option>
+                            @foreach (var user in ethnicityList)
+                            {
+                                if (referralFormDto.Ethnicity == user.Name)
+                                {
+                                    <option value="@user.Name" selected="@user.Name">@user.Name</option>
+                                }
+                                else
+                                {
+                                    <option value="@user.Name">@user.Name</option>
+                                }
+                            }
+                        </select>
+
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="Suburb" class="form-label">Suburb <span class='mandatory_label'>*</span></label>
+                        <input type="text" class="form-control" maxlength="15" id="Suburb" @bind="referralFormDto.Suburb" placeholder='Suburb' readonly="@referralViewOnly">
+                        <ValidationMessage For="@(() => referralFormDto!.Suburb)" class="errortext" />
+
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="DateOfFirstDelivery" class="form-label">Date of First Delivery</label>
+                        <div class="mb-3">
+                            <DateInput TValue="DateTime?" EnableMinMax="true" Min="@DateTime.Today"
+                                       @bind-Value="DateOfFirstDelivery" Placeholder="Select Date of First Delivery" readonly="@referralViewOnly" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="DateOfLastDelivery" class="form-label">Date of Last Delivery</label>
+                        <div class="mb-3">
+                            <DateInput TValue="DateTime?" EnableMinMax="true" Min="@DateOfFirstDelivery"
+                                       @bind-Value="DateOfLastDelivery" Placeholder="Select Date of First Delivery" readonly="@referralViewOnly" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label class="form-label">Days Required <span class="mandatory_label">*</span></label>
+                        <div class="d-flex flex-wrap gap-1">
+                            @foreach (var day in DaysOfWeek)
+                            {
+                                <div class="form-check me-2 gap-1 d-flex align-items-center">
+                                    <input type="checkbox"
+                                           class="form-check-input"
+                                           id="@day"
+                                           checked="@SelectedDays.Contains(day)"
+                                           @onchange="() => ToggleDay(day)"
+                                           disabled="@referralViewOnly" />
+
+                                    <label class="form-check-label mb-0 mt-1" for="@day">@day</label>
+                                </div>
+                            }
+                        </div>
+
+                        <ValidationMessage For="@(() => referralFormDto!.DaysRequired)" class="errortext" />
+                    </div>
+                </div>
+
+
+
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="title" class="form-label"> Hot Meal Type - Standard <span class='mandatory_label'>*</span></label>
+                        <select class="form-select" id="title" @bind="referralFormDto.HotMealTypeStandard" aria-label="Select Hot Meal Type - Standard" disabled="@referralViewOnly">
+                            <option value="">Please select</option>
+                            @foreach (var meal in mealTypeDataList.Where(x => x.MealCategory == "MN"))
+                            {
+                                <option value="@meal.MealName" selected="@(@meal.MealName == referralFormDto.HotMealTypeStandard)">@meal.MealName</option>
+                            }
+
+                        </select>
+                        <ValidationMessage For="@(() => referralFormDto!.HotMealTypeStandard)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="title" class="form-label">Hot Meal Type - Vegetarian <span class='mandatory_label'>*</span></label>
+                        <select class="form-select" id="title" @bind="referralFormDto.HotMealTypeVegetarian" aria-label="Select Hot Meal Type - Vegetarian" disabled="@referralViewOnly">
+                            <option value="">Please select</option>
+                            @foreach (var meal in mealTypeDataList.Where(x => x.MealCategory == "MN"))
+                            {
+                                <option value="@meal.MealName" selected="@(@meal.MealName == referralFormDto.HotMealTypeVegetarian)">@meal.MealName</option>
+                            }
+                        </select>
+                        <ValidationMessage For="@(() => referralFormDto!.HotMealTypeVegetarian)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="title" class="form-label">Dessert Type <span class='mandatory_label'>*</span></label>
+                        <select class="form-select" id="title" @bind="referralFormDto.DessertType" aria-label="Select Dessert Type" disabled="@referralViewOnly">
+                            <option value="">Please select</option>
+                            @foreach (var meal in mealTypeDataList.Where(x => x.MealCategory == "DS"))
+                            {
+                                <option value="@meal.MealName" selected="@(@meal.MealName == referralFormDto.DessertType)">@meal.MealName</option>
+                            }
+                        </select>
+                        <ValidationMessage For="@(() => referralFormDto!.DessertType)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="title" class="form-label">Meal Preparation <span class='mandatory_label'>*</span></label>
+                        <select class="form-select" id="title" @bind="referralFormDto.MealPreparation" aria-label="Select Meal Preparation" disabled="@referralViewOnly">
+                            <option value="">Please select</option>
+                            <option value="Normal">Normal</option>
+                            <option value="Minced/Moist">Minced/Moist</option>
+                            <option value="Pureed">Pureed</option>
+                        </select>
+                        <ValidationMessage For="@(() => referralFormDto!.MealPreparation)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="title" class="form-label">Client Preference <span class='mandatory_label'>*</span></label>
+                        <select class="form-select" id="title" @bind="referralFormDto.ClientPreference" aria-label="Select Client Preference" disabled="@referralViewOnly">
+                            <option value="">Please select</option>
+                            @foreach (var special in specialInstructionList)
+                            {
+                                <option value="@special.SplInstName" selected="@(special.SplInstName == referralFormDto.ClientPreference)">@special.SplInstName</option>
+                            }
+                        </select>
+                        <ValidationMessage For="@(() => referralFormDto!.ClientPreference)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="title" class="form-label">Food Allergies <span class='mandatory_label'>*</span></label>
+                        <select class="form-select" id="title" @bind="referralFormDto.FoodAllergies" aria-label="Select Food Allergies" disabled="@referralViewOnly">
+                            <option value="">Please select</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                        <ValidationMessage For="@(() => referralFormDto!.FoodAllergies)" class="errortext" />
+                    </div>
+                </div>
+                @if (referralFormDto.FoodAllergies == "Yes")
+                {
+                    <div class="col-xl-4 col-md-6 col-12">
+                        <div class="form_label_field_cont">
+                            <label for="title" class="form-label">Specify <span class='mandatory_label'>*</span></label>
+                            <textarea rows="4" cols="50" maxlength="500" class="form-control" id="Specify" @bind="referralFormDto.Specify" placeholder='Specify' readonly="@referralViewOnly"></textarea>
+                            <ValidationMessage For="@(() => referralFormDto!.Specify)" class="errortext" />
+                        </div>
+                    </div>
+                }
+
+                <div class="col-12">
+                    <div class="form_label_field_cont">
+                        <label for="DeliveryInstruction" class="form-label">Delivery Instruction <span class='mandatory_label'>*</span></label>
+                        <textarea rows="4" cols="50" maxlength="1000" class="form-control" id="DeliveryInstruction" @bind="referralFormDto.DeliveryInstructions" placeholder='Delivery Instruction' readonly="@referralViewOnly"></textarea>
+                        <ValidationMessage For="@(() => referralFormDto!.DeliveryInstructions)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <div class="form_container radio_form_container">
+                            <label for="Hearing" class="form-label">Hearing </label>
+                            <div class="common_radio_container d-flex flex-wrap gap-1">
+                                <div class="form-check me-2 gap-1 d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" name="Hearing" id="hearingGood" value="Good" @onchange="(e) => referralFormDto.HearingDetails = e.Value?.ToString()" checked="@(referralFormDto.HearingDetails == "Good" || string.IsNullOrEmpty(referralFormDto.HearingDetails) ? true : false)" disabled="@referralViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="hearingGood">
+                                        Good
+                                    </label>
+                                </div>
+                                <div class="form-check me-2 gap-1 d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" name="Hearing" id="hearingPoor" value="Poor" @onchange="(e) => referralFormDto.HearingDetails = e.Value?.ToString()" checked="@(referralFormDto.HearingDetails == "Poor")" disabled="@referralViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="hearingPoor">
+                                        Poor
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <div class="form_container radio_form_container">
+                            <label for="Sight" class="form-label">Sight </label>
+                            <div class="common_radio_container d-flex flex-wrap gap-1">
+                                <div class="form-check me-2 gap-1 d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" name="Sight" id="sightGood" value="Good" @onchange="(e) => referralFormDto.SightDetails = e.Value?.ToString()" checked="@(referralFormDto.SightDetails == "Good" || string.IsNullOrEmpty(referralFormDto.SightDetails) ? true : false)" disabled="@referralViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="sightGood">
+                                        Good
+                                    </label>
+                                </div>
+                                <div class="form-check me-2 gap-1 d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" name="Sight" id="sightPoor" value="Poor" @onchange="(e) => referralFormDto.SightDetails = e.Value?.ToString()" checked="@(referralFormDto.SightDetails == "Poor")" disabled="@referralViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="sightPoor">
+                                        Poor
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <div class="form_container radio_form_container">
+                            <label for="Mobility" class="form-label">Mobility </label>
+                            <div class="common_radio_container d-flex flex-wrap gap-1">
+                                <div class="form-check me-2 gap-1 d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" name="Mobility" id="mobilityGood" value="Good" @onchange="(e) => referralFormDto.MobilityDetails = e.Value?.ToString()" checked="@(referralFormDto.MobilityDetails == "Good" || string.IsNullOrEmpty(referralFormDto.MobilityDetails) ? true : false)" disabled="@referralViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="mobilityGood">
+                                        Good
+                                    </label>
+                                </div>
+                                <div class="form-check me-2 gap-1 d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" name="Mobility" id="mobilityPoor" value="Poor" @onchange="(e) => referralFormDto.MobilityDetails = e.Value?.ToString()" checked="@(referralFormDto.MobilityDetails == "Poor")" disabled="@referralViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="mobilityPoor">
+                                        Poor
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row p-2">
+                <div class="p-3 bg-light rounded fw-bold fs-5 invoice-box">
+                    Name and Address - if invoice to different person/address
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="AltName" class="form-label">Name </label>
+                        <input type="text" class="form-control" maxlength="50" id="AltName" @bind="referralFormDto.AltName" placeholder='Name' readonly="@referralViewOnly">
+                        <ValidationMessage For="@(() => referralFormDto!.AltName)" class="errortext" />
+                    </div>
+
+
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="AccountEmail" class="form-label">Account Email </label>
+                        <input type="text" class="form-control" maxlength="254" id="AccountEmail" @bind="referralFormDto.AccountEmail" placeholder='Account Email' readonly="@referralViewOnly">
+                        <ValidationMessage For="@(() => referralFormDto!.AccountEmail)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="AccountContact" class="form-label">Account Contact </label>
+                        <input type="text" class="form-control" maxlength="12" id="AccountContact" @bind="referralFormDto.AccountContact" placeholder='Account Contact' readonly="@referralViewOnly">
+                        <ValidationMessage For="@(() => referralFormDto!.AccountContact)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="AccountAddress" class="form-label">Account Address</label>
+                        <input type="text" class="form-control" maxlength="250" id="AccountAddress" @bind="referralFormDto.AccountAddress" placeholder='Account Address' readonly="@referralViewOnly">
+                        <ValidationMessage For="@(() => referralFormDto!.AccountAddress)" class="errortext" />
+
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="ReferrerID" class="form-label">Referrer ID  <span class='mandatory_label'>*</span></label>
+                        <select class="form-select"
+                                aria-label="Default select example"
+                                @onchange="OnChangedReferralId"
+                                disabled="@referralViewOnly">
+                            <option value="">Select Referrer ID</option>
+                            @foreach (var user in referralIDList)
+                            {
+                                if(user != null)
+                                {
+                                    <option value="@user.ReferrerName" selected="@(referralFormDto.ReferrerId == user?.ReferrerName?.ToString())">
+                                        @user?.ReferrerName
+                                    </option>
+                                }
+                               
+                            }
+                        </select>
+                        <ValidationMessage For="@(() => referralFormDto!.ReferrerId)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="DateOfFirstDelivery" class="form-label">Referral Date<span class='mandatory_label'>*</span></label>
+                        <div class="mb-3">
+                            <DateInput TValue="DateTime?" EnableMinMax="true"
+                                       @bind-Value="ReferralDate" Placeholder="Select Referral Date" readonly="@referralViewOnly" />
+                            <ValidationMessage For="@(() => referralFormDto!.ReferralDate)" class="errortext" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="Region" class="form-label">Region <span class='mandatory_label'>*</span></label>
+                        <select class="form-select" aria-label="Default select example" @onchange="OnChangedRegion" disabled="@referralViewOnly">
+                            <option selected value="">Select Region</option>
+                            @foreach (var user in itemRegion)
+                            {
+                                if (referralFormDto.AltRegion == user.DhbName)
+                                {
+                                    <option value="@user.DhbName" selected="@(referralFormDto.AltRegion == user.DhbName)">@user.DhbName</option>
+                                }
+                                else
+                                {
+                                    <option value="@user.DhbName">@user.DhbName</option>
+                                }
+                            }
+                        </select>
+                        <ValidationMessage For="@(() => referralFormDto!.AltRegion)" class="errortext" />
+
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="AltDateOfBirth" class="form-label">Date Of Birth</label>
+                        <div class="mb-3">
+                            <DateInput TValue="DateTime?" EnableMinMax="true" Max="@DateTime.Today"
+                                       @bind-Value="AltDateOfBirth" Placeholder="Select Date Of Birth" readonly="@referralViewOnly" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont ">
+                        <label for="Kitchen" class="form-label">Kitchen <span class='mandatory_label'>*</span></label>
+                        <select class="form-select" @onchange="OnChangedKitchen" disabled="@referralViewOnly">
+                            <option value="">Select Kitchen</option>
+                            @foreach (var kitchen in itemKitchen)
+                            {
+                                <option value="@kitchen.KitName" selected="@(referralFormDto.Kitchen == kitchen.KitName)">
+                                    @kitchen.KitName
+                                </option>
+                            }
+                        </select>
+                        <ValidationMessage For="@(() => referralFormDto.Kitchen)" class="errortext" />
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="Route" class="form-label">Route <span class='mandatory_label'>*</span></label>
+                        <select class="form-select" @onchange="OnChangedRoute" disabled="@referralViewOnly">
+                            <option value="">Select Route</option>
+                            @foreach (var user in filteredRouteList)
+                            {
+                                <option value="@user.RouteName" selected="@(referralFormDto.AltRoute == user.RouteName)">
+                                    @user.RouteName
+                                </option>
+                            }
+                        </select>
+                        <ValidationMessage For="@(() => referralFormDto.AltRoute)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <div class="form_container radio_form_container">
+                            <label for="Gender" class="form-label">Gender </label>
+                            <div class="common_radio_container d-flex flex-wrap gap-1">
+                                <div class="form-check me-2 gap-1 d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" name="gender" id="genderMale" value="Male" @onchange="(e) => referralFormDto.Gender = e.Value?.ToString()" checked="@(referralFormDto.Gender == "Male" || string.IsNullOrEmpty(referralFormDto.Gender) ? true : false)" disabled="@referralViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="genderMale">
+                                        Male
+                                    </label>
+                                </div>
+                                <div class="form-check me-2 gap-1 d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" name="gender" id="genderFemale" value="Female" @onchange="(e) => referralFormDto.Gender = e.Value?.ToString()" checked="@(referralFormDto.Gender == "Female")" disabled="@referralViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="genderFemale">
+                                        Female
+                                    </label>
+                                </div>
+                                <div class="form-check me-2 gap-1 d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" name="gender" id="genderOther" value="Other" @onchange="(e) => referralFormDto.Gender = e.Value?.ToString()" checked="@(referralFormDto.Gender == "Other")" disabled="@referralViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="genderOther">
+                                        Other
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <div class="form_container radio_form_container">
+                            <label for="AltAdviceAboutCost" class="form-label">Client advice about: Meals on wheels service cost </label>
+                            <div class="common_radio_container d-flex flex-wrap gap-1">
+                                <div class="form-check me-2 gap-1 d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" name="AltAdviceAboutCost" id="AltAdviceAboutCostYes" value="Yes" @onchange="(e) => referralFormDto.AltAdviceAboutCost = e.Value?.ToString()" checked="@(referralFormDto.AltAdviceAboutCost == "Yes" || string.IsNullOrEmpty(referralFormDto.AltAdviceAboutCost) ? true : false)" disabled="@referralViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="AltAdviceAboutCostYes">
+                                        Yes
+                                    </label>
+                                </div>
+                                <div class="form-check me-2 gap-1 d-flex align-items-center">
+                                    <input class="form-check-input" type="radio" name="AltAdviceAboutCost" id="AltAdviceAboutCostNo" value="No" @onchange="(e) => referralFormDto.AltAdviceAboutCost = e.Value?.ToString()" checked="@(referralFormDto.AltAdviceAboutCost == "No")" disabled="@referralViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="AltAdviceAboutCostNo">
+                                        No
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="title" class="form-label">Is referred by ACC <span class='mandatory_label'>*</span></label>
+                        <select class="form-select" id="title" @bind="referralFormDto.ReferredByAcc" aria-label="Select Is referred by ACC" disabled="@referralViewOnly">
+                            <option value="">Please select</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                        <ValidationMessage For="@(() => referralFormDto!.ReferredByAcc)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="AltClaimNumber" class="form-label">
+                            Claim Number
+                            @if (referralFormDto.ReferredByAcc == "Yes")
+                            {
+                                <span class='mandatory_label'>*</span>
+                            }
+                        </label>
+                        <input type="text" class="form-control" maxlength="15" id="AltClaimNumber" @bind="referralFormDto.AltClaimNumber" placeholder='Claim Number' readonly="@referralViewOnly">
+                        <ValidationMessage For="@(() => referralFormDto!.AltClaimNumber)" class="errortext" />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="AltStartDate" class="form-label">
+                            Start Date
+                            @if (referralFormDto.ReferredByAcc == "Yes")
+                            {
+                                <span class='mandatory_label'>*</span>
+                            }
+                        </label>
+                        <div class="mb-3">
+                            <DateInput TValue="DateTime?" EnableMinMax="true" Min="@DateTime.Today"
+                                       @bind-Value="AltStartDate" Placeholder="Select Start Date" readonly="@referralViewOnly" />
+                            <ValidationMessage For="@(() => referralFormDto!.AltStartDate)" class="errortext" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="AltEndDate" class="form-label">
+                            End Date
+                            @if (referralFormDto.ReferredByAcc == "Yes")
+                            {
+                                <span class='mandatory_label'>*</span>
+                            }
+                        </label>
+                        <div class="mb-3">
+                            <DateInput TValue="DateTime?" EnableMinMax="true" Min="@AltStartDate"
+                                       @bind-Value="AltEndDate" Placeholder="Select End Date" readonly="@referralViewOnly" />
+                            <ValidationMessage For="@(() => referralFormDto!.AltEndDate)" class="errortext" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="AltPONumber" class="form-label">
+                            PO Number
+                            @if (referralFormDto.ReferredByAcc == "Yes")
+                            {
+                                <span class='mandatory_label'>*</span>
+                            }
+                        </label>
+                        <input type="text" class="form-control" id="AltPONumber" @bind="referralFormDto.AltPONumber" placeholder='PO Number' readonly="@referralViewOnly">
+                        <ValidationMessage For="@(() => referralFormDto!.AltPONumber)" class="errortext" />
+                    </div>
+                </div>
+            </div>
+            <div class="row p-2 d-none">
+                <div class="p-3 bg-light rounded fw-bold fs-5 invoice-box">
+                    Payments
+                </div>
+            </div>
+            <div class="row d-none">
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="NameOfAccountHolder" class="form-label">Name of Account Holder</label>
+                        <input type="text" class="form-control" id="NameOfAccountHolder" @bind="referralFormDto.NameOfAccountHolder" placeholder='Name Of Account Holder' readonly="@referralViewOnly">
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="NameOfBank" class="form-label">Bank</label>
+                        <input type="text" class="form-control" id="NameOfBank" @bind="referralFormDto.NameOfBank" placeholder='Bank' readonly="@referralViewOnly">
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="BranchOfBank" class="form-label">Branch</label>
+                        <input type="text" class="form-control" id="BranchOfBank" @bind="referralFormDto.BranchOfBank" placeholder='Branch' readonly="@referralViewOnly">
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="BankAccountNumber" class="form-label">Bank Account Number</label>
+                        <input type="text" class="form-control" id="BankAccountNumber" @bind="referralFormDto.BankAccountNumber" placeholder='Bank Account Number' readonly="@referralViewOnly">
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="BankOfAddress" class="form-label">Address</label>
+                        <input type="text" class="form-control" id="BankOfAddress" @bind="referralFormDto.BankOfAddress" placeholder='Address' readonly="@referralViewOnly">
+                    </div>
+                </div>
+            </div>
+            <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+
+                <!-- Left button -->
+                <button type="button" class="secondary_btn common_btn" onclick="@GeneratePdf">
+                    Download form
+                </button>
+
+                <!-- Right buttons -->
+                <div class="d-flex gap-2">
+                    <button type="button" class="secondary_btn common_btn" onclick="@SaveAsDraft">
+                        Save as Draft
+                    </button>
+                    <button type="submit" class="primary_btn common_btn">
+                        Submit
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</EditForm>

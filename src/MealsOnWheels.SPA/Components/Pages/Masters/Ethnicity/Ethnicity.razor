@@ -1,0 +1,99 @@
+﻿@page "/ethnicity"
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.CommonHelper
+@using MealsOnWheels.SPA.Components.Pages.Masters.Ethnicity.BaseClass
+@inherits EthnicityBase
+
+<CustomDialog @ref="confirmDialogRef" Message ="@PopupTitles.DeleteConfirmation.GetDescription()" OnClose="@OnConfirmDelete" AlertTitle="Confirmation" />
+
+<section class="home-section">
+
+    <div class="dashboard_data">
+        <div class="heading_wrapper">
+            <h2 class="common_heading">Ethnicity</h2>
+            <div class="btn_switch_container">
+
+                <div class="search_input">
+                    <img src="./images/search.svg" alt="search" class="search_icon">
+                    <input type="text"
+                    @oninput="HandleInput" @onkeydown="HandleKeyDown"
+                    class="form-control"
+                    placeholder="Search Ethnicity Name"
+                    aria-describedby="basic-addon1" />
+                </div>
+                @if (isAuthorized)
+                {
+                    <button class="common_btn" @onclick="CreateEthnity">
+                        <img src="./images/plus-solid.svg" alt="plus solid">
+                        <span>
+                            Add New Ethnicity
+                        </span>
+                    </button>
+                }
+            </div>
+        </div>
+
+        @if (totalRecords == 0)
+        {
+            <div class="no_data_found_container">
+                <img src="images/new_no_data_found.svg" alt="" />
+                <div class="common_txt">No Data Found</div>
+            </div>
+        } else {
+            <table class="table table-bordered common_table">
+                <thead>
+                    <tr>
+                        <th scope="col">Ethnicity</th>
+                        <th scope="col" class="w-120">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var enthicity in ethnicityDataList)
+                    {
+                        <tr>
+                            <td data-label="Ethnicity Name">@enthicity.Name</td>
+                            <td data-label="Actions">
+                           
+
+                                <div class="common_links_container">
+                                    <Tooltip Title="Edit">
+                                         @if (isAuthorized)
+                                         {
+                                             <NavLink class="table_action_btn cursor_btn" @onclick="()=>Edit(enthicity)">
+                                                 <img src="./images/pen-solid.svg" alt="edit">
+                                             </NavLink>
+                                         }
+                                    </Tooltip>
+                                    <Tooltip Title="View">
+                                        <NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => ViewEthnicityOnly(enthicity)">
+                                            <img src="./images/eye-solid.svg" alt="view">
+                                        </NavLink>
+                                    </Tooltip>
+                                    @if (isAuthorized)
+                                    {
+                                    <Tooltip Title="Delete">
+                                        <NavLink class="table_action_btn cursor_btn ml-16"  @onclick="() => ShowDeleteConfirm(enthicity.Id)">
+                                            <img src="./images/trash-alt-solid.svg" alt="delete">
+                                        </NavLink>
+                                    </Tooltip>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+
+        }
+
+
+        <button class="secondary_btn mow_common_btn w-100" @onclick="SelectedPage" hidden="@((totalRecords <= ethnicityDataList.Count))">
+            <img src="./images/spinner-solid.svg" alt="Spinner">
+            <span>
+                Show more...
+            </span>
+        </button>
+    </div>
+    </section>
+

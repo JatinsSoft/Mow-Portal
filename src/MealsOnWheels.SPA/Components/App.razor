@@ -1,0 +1,174 @@
+﻿@using MealsOnWheels.SPA.Middlewares
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0 maximum-scale=1.0">
+    <base href="@PageRouteTo.Login.GetDescription()" />
+    <title>MOW</title>
+     
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" type="image/x-icon" href="./images/favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css' rel='stylesheet'>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="_content/Blazor.Bootstrap/blazor.bootstrap.css" rel="stylesheet" />
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/main.css" rel="stylesheet" />
+    <link href="/summernote-0.9.0-dist/summernote-bs5.css" rel="stylesheet" /> 
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+    
+
+    <!-- Add chart.js reference if chart components are used in your application. -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.0.1/chart.umd.js"></script>
+    <!-- Add chartjs-plugin-datalabels.min.js reference if chart components with data label feature is used in your application. -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+    <!-- Add sortable.js reference if SortableList component is used in your application. -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <script src="/scripts/cookieManager.js"></script>
+     
+    @* <script src="_content/Blazor.Bootstrap/blazor.bootstrap.js"></script> *@
+    <HeadOutlet @rendermode="new InteractiveServerRenderMode(prerender:false)" />
+</head>
+<body>
+    <Routes @rendermode="@InteractiveServer" />
+
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/popper.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/Common.js"></script>
+    <script src="/js/fileutil.js"></script>
+    <script src="/js/idleTimeout.js"></script> 
+    <script src="/summernote-0.9.0-dist/summernote-bs5.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <!-- daterangepicker.js -->
+   @*  <link href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script> *@
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    @* <script src="~/js/interop.js"></script> *@
+    <script>
+        $(document).ready(function () {
+            document.addEventListener("DOMContentLoaded", function () {
+                const table = document.querySelector(".fold-table");
+                table.addEventListener("click", function (event) {
+                    const iconToOpen = event.target.closest(".icon-open");
+                    if (iconToOpen) {
+                        const row = iconToOpen.closest("tr.view");
+                        const lastCell = row.lastElementChild;
+                        const nextFold = row.nextElementSibling;
+                        if (row.classList.contains("open")) {
+                            // If open, close the clicked row and its associated fold
+                            row.classList.remove("open");
+                            if (nextFold) nextFold.classList.remove("open");
+                            lastCell.classList.remove("active"); // Remove the active class if closing
+                        } else {
+                            // If not open, close any other open rows
+                            const openRows = document.querySelectorAll(".fold-table tr.view.open"); // Update here too
+                            openRows.forEach(function (openRow) {
+                                openRow.classList.remove("open");
+                                const openFold = openRow.nextElementSibling;
+                                if (openFold) openFold.classList.remove("open");
+                                const openLastCell = openRow.lastElementChild;
+                                if (openLastCell) openLastCell.classList.remove("active"); // Remove active class from the last cell of open rows
+                            });
+
+                            // Open the clicked row and its associated fold
+                            row.classList.add("open");
+                            if (nextFold) nextFold.classList.add("open");
+                            lastCell.classList.add("active"); // Add the active class when opening
+                        }logo_hamburger
+                    }
+                });
+            });
+            // For Sidebar Toggle
+            $(window).resize(function(){
+                var windowWidth = $(window).width();
+                if(windowWidth < 992)$(".dashboard_container").addClass("collapsed_sidebar");
+                });
+            });
+            $(document).on("click", ".hamburger_icon", function () {
+                    $(".dashboard_container").toggleClass("collapsed_sidebar");
+                    $(this).toggleClass("active_hamburger");
+            });
+             // For Sidebar Toggle
+            
+    </script>
+    <!-- Accordian Table End -->
+    <script>
+        $(document).on("click", ".icon_sidebar_collapsed", function () {
+            $(".dashboard_container").addClass("collapsed_sidebar");
+        });
+       
+        
+        $(document).on("hover", ".iocn-link", function () {
+            $("ul.sub-menu").toggleClass("show");
+        });
+
+        $(document).on("click", ".toggle", function () {
+            $(".sidebar").toggleClass("close");
+        });
+
+
+        $(document).on("click", ".toggle", function () {
+            $(".toggle").addClass("removetoggle");
+        });
+        $(document).on("click", ".removetoggle", function () {
+            $(".toggle").removeClass("removetoggle");
+        });
+
+        $(document).on("click", ".btn-close", function (event) {
+            event.stopPropagation();
+            $('.filterDropDownWrap').removeClass('show');
+        });
+
+        $(document).on("click", ".searchfilter", function (event) {
+            event.stopPropagation();
+            $('.filterDropDownWrap').removeClass('show');
+        });
+
+        $(document).on("click", ".searchfilter", function (event) {
+            $('.filter-btn').addClass('applied');
+        });
+
+        $(document).on("click", ".resetfilter", function (event) {
+            $('.filter-btn').removeClass('applied');
+        });
+
+        $(document).on('click', 'li', function () {
+            // remove classname 'active' from all li who already has classname 'active'
+            $("li.active").removeClass("active");
+            // adding classname 'active' to current click li
+            $(this).addClass("active");
+        });
+        $(document).on('click', '.sidebar_lists li a', function () {
+            const parentLi = $(this).parent();
+
+            // Skip toggle links like Page Settings, Reports, etc.
+            if (parentLi.hasClass('sidebar_inner_links_container') || $(this).attr('href') === 'javascript:void(0);') {
+                return;
+            }
+
+            // Remove 'active' from all links
+            $('.sidebar_lists li a').removeClass('active');
+
+            // Add 'active' to the clicked link
+            $(this).addClass('active');
+        });
+        $(document).on('click', 'ul.sub-menu li', function () {
+            $(this).addClass("active");
+            // remove classname 'active' from all li who already has classname 'active'
+            $("li.active").removeClass("active");
+            $(this).addClass("active");
+        });
+    </script>
+    <script src="_framework/blazor.web.js"></script>
+    <script src="_content/Blazor.Bootstrap/blazor.bootstrap.js"></script>
+
+</body>
+</html>

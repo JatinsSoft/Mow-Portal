@@ -1,0 +1,128 @@
+﻿@page "/userverification"
+@using MealsOnWheels.SPA.Components.Pages.Security
+@model MealsOnWheels.SPA.Components.Pages.Security.UserVerificationModel
+@namespace MealsOnWheels.SPA.Components.Pages.Security
+@{
+    Layout = "../_SecurityLayout";
+    ViewBag.Title = "OTP Verification";
+}
+
+<div class="right d-flex align-items-center justify-content-center flex-wrap">
+    <div class="login-content otp-content">
+        <h2 class="login-title">OTP Verification</h2>
+        <p>Enter your verification code we sent you on your email.</p>
+        <b>(@Model.LoginOtp)</b>
+
+        <form id="OtpForm" method="post" class="loginFormWrap">
+            <div class="mb-4">
+                <label for="emailid" class="form-label">Verification Code</label>
+                <div class="otpBox-Wrap">
+                    <input id="txtOtp1" type="text" autocomplete="new-otp1" class="form-control rounded-0" maxlength="1" ref="Otp1Ref"
+                           oninput="setFocus('txtOtp1', 'txtOtp2')" onkeydown="HandleKeyDown(event, 'txtOtp1', 'txtOtp1')"
+                           asp-for="OtpModel.Otp1Val">
+                    <input id="txtOtp2" type="text" autocomplete="new-otp2" class="form-control rounded-0" maxlength="1" ref="Otp2Ref"
+                           oninput="setFocus('txtOtp2', 'txtOtp3')" onkeydown="HandleKeyDown(event, 'txtOtp2', 'txtOtp1')"
+                           asp-for="OtpModel.Otp2Val">
+                    <input id="txtOtp3" type="text" autocomplete="new-otp3" class="form-control rounded-0" maxlength="1" ref="Otp3Ref"
+                           oninput="setFocus('txtOtp3', 'txtOtp4')" onkeydown="HandleKeyDown(event, 'txtOtp3', 'txtOtp2')"
+                           asp-for="OtpModel.Otp3Val">
+                    <input id="txtOtp4" type="text" autocomplete="new-otp4" class="form-control rounded-0" maxlength="1" ref="Otp4Ref"
+                           oninput="setFocus('txtOtp4', 'txtOtp5')" onkeydown="HandleKeyDown(event, 'txtOtp4', 'txtOtp3')"
+                           asp-for="OtpModel.Otp4Val">
+                    <input id="txtOtp5" type="text" autocomplete="new-otp5" class="form-control rounded-0" maxlength="1" ref="Otp5Ref"
+                           oninput="setFocus('txtOtp5', 'txtOtp6')" onkeydown="HandleKeyDown(event, 'txtOtp5', 'txtOtp4')"
+                           asp-for="OtpModel.Otp5Val">
+                    <input id="txtOtp6" type="text" autocomplete="new-otp6" class="form-control rounded-0" maxlength="1" ref="Otp6Ref"
+                           onkeydown="HandleKeyDown(event, 'txtOtp6', 'txtOtp5')"
+                           asp-for="OtpModel.Otp6Val">
+                </div>
+                <span class="errortext">@(ViewData["ErrorMessage"])</span>
+            </div>
+            <div class="buttonWRap">
+                <button type="submit" class="btn primaryfillButton rounded-0 mb-4">
+                    <span>Verify</span>
+                </button>
+                <div class="otpBackbtn-Wrap">
+                    <button type="submit" class="btn primaryOutlineButton rounded-0" onclick="submitForm('NavigateToLogin')">Back</button>
+                    <button type="submit" class="btn primaryOutlineGrayButton primaryOutlineButton rounded-0" id="btnResendUserOtp" onclick="submitForm('ResendUserOtp')">@Model.SendButtonText</button>
+                </div>
+            </div>
+        </form>
+        <input type="hidden" id="hdnResendOtpDelayValue" value="@Model.ResendOtpDelay" />
+        <input type="hidden" id="hdnLoginOtp" value="@Model.LoginOtp" />
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            setFocus('txtOtp1', 'txtOtp2', true);
+            startCountdown();
+        });
+
+        function submitForm(action) {
+            // Add hidden field to identify the action
+            var form = document.getElementById("OtpForm");
+            var hiddenInput = document.createElement("input");
+            hiddenInput.type = "hidden";
+            hiddenInput.name = "action";
+            hiddenInput.value = action;
+            form.appendChild(hiddenInput);
+
+            // Submit the form
+            form.submit();
+
+            if (action == "ResendUserOtp") {
+                startCountdown();
+            }
+        }
+
+        function setFocus(elementId, nextelementId, initialFocus = false) {
+            var element = document.getElementById(elementId);
+            if (element) {
+                if (element.value != undefined && element.value != '' && !initialFocus) {
+                    var nextelement = document.getElementById(nextelementId);
+                    if (nextelement) {
+                        nextelement.focus();
+                    }
+                }
+                else {
+                    element.focus();
+                }
+            }
+        }
+
+        function HandleKeyDown(e, currentId, previousId) {
+            var inputElement = document.getElementById(currentId);
+            var inputPreviousElement = document.getElementById(previousId);
+            if (e.key === "Backspace" && inputElement.value === "") {
+                if (inputPreviousElement) {
+                    inputPreviousElement.focus();
+                }
+            }
+        }
+
+        function startCountdown() {
+            const button = document.getElementById('btnResendUserOtp');
+            let countdown = document.getElementById('hdnResendOtpDelayValue').value;
+            button.disabled = true;
+            button.innerText = formatTime(countdown);
+
+            const timer = setInterval(() => {
+                countdown--;
+                button.innerText = formatTime(countdown);
+                if (countdown <= 0) {
+                    clearInterval(timer);
+                    button.disabled = false;
+                    button.innerText = 'Resend OTP';
+                }
+            }, 1000);
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+    </script>
+}

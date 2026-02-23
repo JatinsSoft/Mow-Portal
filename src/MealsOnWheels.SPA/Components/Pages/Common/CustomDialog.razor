@@ -1,0 +1,128 @@
+﻿@inject IJSRuntime JS
+
+@if (ShowDialog)
+{
+    <div class="custom_dialog  modal-overlay @CustomClass" style="@GetZIndexCss()">
+        <div class="custom_dialog_container @CustomClass">
+            <div class='custom_dialog_container_content'>
+                @if (OnlyCloseRequired)
+                {
+                    @if (!string.IsNullOrEmpty(AlertTitle))
+                    {
+                        <h3 class='common_heading'>@AlertTitle</h3>
+                    }
+                    else
+                    {
+                        <h3 class='common_heading'></h3>
+                    }
+                }
+                else if(!OnlyOkayRequired){
+                    @if (!string.IsNullOrEmpty(AlertTitle))
+                    {
+                        <h3 class='common_heading'>@AlertTitle</h3>
+                    }
+                    else
+                    {
+                        <h3 class='common_heading'>Confirmation</h3>
+                    }
+				}
+               
+                else if( OnlyOkayRequired && !string.IsNullOrEmpty(AlertTitle))
+				{
+					<h3 class='common_heading'>@AlertTitle</h3>
+				}
+				else
+				{
+                    <h3 class='common_heading'>Confirmation</h3>
+				}
+                <p class='common_txt'>@Message</p>
+            </div>
+            @if(OnlyOkayRequired){
+                <div class='popup_form_button_container'>
+                    <button type="button" class="primary_btn common_btn" @onclick="Confirm">Ok</button>
+                </div>
+            }
+            else @if (OnlyCloseRequired)
+            {
+                        <div class='popup_form_button_container'>
+                            <button type="button" class="primary_btn common_btn" @onclick="Confirm">Close</button>
+                        </div>
+            }
+            else
+            {
+                if (YesNoType)
+                {
+                    <div class='popup_form_button_container'>
+                        <button type="button" class="primary_btn common_btn" @onclick="Confirm">Yes</button>
+                        <button type="button" class="secondary_btn common_btn" @onclick="Cancel">No</button>
+                    </div>
+                }
+                else if (YesNoCancelType)
+                {
+
+                    <div class='popup_form_button_container'>
+                       <button type="button" class="primary_btn common_btn" @onclick="Confirm">Yes</button>
+                        <button type="submit" class="secondary_btn common_btn" @onclick="Cancel">No</button>
+                        <button type="submit" class="secondary_btn common_btn" @onclick="Cancel">Cancel</button>
+                    </div>
+                } else {
+                    <div class='popup_form_button_container'>
+                        @if (!string.IsNullOrEmpty(OkButtonText)){
+                            <button type="button" class="primary_btn common_btn" @onclick="Confirm">@OkButtonText</button>
+                        }else {
+                            <button type="button" class="primary_btn common_btn" @onclick="Confirm">Yes</button>
+                        }
+                        <button type="submit" class="secondary_btn common_btn" @onclick="Cancel">Cancel</button>
+                    </div>
+                }
+                
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string AlertTitle { get; set; }="";
+    [Parameter] public string CustomClass { get; set; }="";
+    [Parameter] public string OkButtonText { get; set; }="";
+    [Parameter] public string Message { get; set; } = "Confirmation";
+    [Parameter] public bool OnlyOkayRequired { get; set; } = false;
+    [Parameter] public bool YesNoCancelType { get; set; } = false;
+    [Parameter] public EventCallback<bool> OnClose { get; set; }
+    [Parameter] public bool OnlyCloseRequired { get; set; } = false;
+    [Parameter] public bool YesNoType { get; set; } = false;
+
+    private bool ShowDialog { get; set; } = false;
+
+    public void Show(){
+        Message = Message;
+        OnlyOkayRequired = OnlyOkayRequired;
+        ShowDialog = true;
+        StateHasChanged(); // ensures UI reflects the change
+    }
+    public void ShowClose()
+    {
+        OnlyCloseRequired = OnlyCloseRequired;
+        ShowDialog = true;
+        StateHasChanged(); // ensures UI reflects the change
+    }
+
+    // This method can be extended or omitted if you don't need dynamic Z-index.
+    private string GetZIndexCss()
+    {
+        return "position: fixed;";  // Optional, you can apply `z-index` in the custom class itself.
+    }
+    private async Task Confirm()
+    {
+        ShowDialog = false;
+        await OnClose.InvokeAsync(true);
+
+    }
+
+    private async Task Cancel()
+    {
+        ShowDialog = false;
+        await OnClose.InvokeAsync(false);
+
+    }
+}

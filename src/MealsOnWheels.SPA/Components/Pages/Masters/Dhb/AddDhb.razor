@@ -1,0 +1,168 @@
+﻿@page "/add-district/{ViewOnly:int?}"
+
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Pages.Masters.Dhb.BaseClass
+@inherits AddDhbBase
+<CustomDialog @ref="confirmDialogRef" Message="Are you sure you want to cancel changes?" OnClose="@OnBackConfirmed" />
+<CustomDialog @ref="confirmationDialog" Message=@ToastMessagesList.DHBUpdated.GetDescription() AlertTitle="Confirmation" OnlyOkayRequired="true" OnClose="GoBack" />
+
+<EditForm Model="@dhbData" class="row g-2" FormName="add-district" OnValidSubmit="Save">
+    <FluentValidationValidator />
+
+    <div class="common_body">
+        <div class="common_form_container">
+            <div class="heading_wrapper">
+				@if (SaveEditButton == Operation.Create)
+				{
+                    <h2 class="common_heading ">New District</h2>
+				}
+				else if (SaveEditButton == Operation.Edit)
+				{
+                    <h2 class="common_heading ">Edit District</h2>
+				}
+				else
+				{
+                    <h2 class="common_heading ">District Details</h2>
+				}
+                @if (dhbViewOnly)
+                {
+                    <div class='form_button_container'>
+                        <button type="button" class="secondary_btn common_btn" @onclick="GoBack">Back</button>
+                        <button type="button" class="secondary_btn common_btn" @onclick='() => EditModeActive()'>Edit</button>
+                    </div>
+                }
+            </div>
+          
+
+            <div class="row">
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="dhbId" class="form-label">District ID</label>
+                        <InputNumber class="form-control rounded-0" @bind-Value="@dhbData!.DhbId" placeholder="DHB Id" readonly /> 
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="dhbName" class="form-label">District Name <span class='mandatory_label'>*</span></label>
+                        <InputText class="form-control rounded-0" @bind-Value="@dhbData!.DhbName" placeholder="Enter District Name" readonly="@dhbViewOnly" />
+                         <ValidationMessage For="@(() => dhbData!.DhbName)" class="errortext" /> 
+
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="DHBEmail" class="form-label">District Email <span class='mandatory_label'>*</span></label>
+                        <InputText class="form-control rounded-0" @bind-Value="@dhbData!.EmailId" placeholder="District Email" readonly="@dhbViewOnly" />
+                         <ValidationMessage For="@(() => dhbData!.EmailId)" class="errortext" /> 
+
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="PrimaryContactNumber" class="form-label">Primary Contact Number <span class='mandatory_label'>*</span></label>
+                        <InputText class="form-control rounded-0"  @bind-Value="@dhbData!.PrimaryCno" placeholder="Primary Contact Number" readonly="@dhbViewOnly" maxlength="12"/>
+                         <ValidationMessage For="@(() => dhbData!.PrimaryCno)" class="errortext" />
+
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="AlternativeContactNumber" class="form-label">Alternative Contact Number <span class='mandatory_label'>*</span></label>
+                        <InputText class="form-control rounded-0"  @bind-Value="@dhbData!.AlternateCno" placeholder="Alternative Contact Number" readonly="@dhbViewOnly" maxlength="12"/>
+                         <ValidationMessage For="@(() => dhbData!.AlternateCno)" class="errortext" /> 
+
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="DHBAddress" class="form-label">District Address <span class='mandatory_label'>*</span></label>
+                        <InputText class="form-control rounded-0" @bind-Value="@dhbData!.Address" placeholder="City" readonly="@dhbViewOnly" />
+                         <ValidationMessage For="@(() => dhbData!.Address)" class="errortext" /> 
+
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="City" class="form-label">City <span class='mandatory_label'>*</span></label>
+                        <select class="form-select" aria-label="Default select example" @onchange="OnChangedCity" disabled="@dhbViewOnly">
+                            <option selected value="">Select City</option>
+                            @foreach (var user in cityList)
+                            { 
+                                if (dhbData.CityId == user.Id)
+                                {
+                                    <option value="@user.Id" selected="@dhbData.Id">@user.Name</option>
+                                }
+                                else
+                                {
+                                    <option value="@user.Id">@user.Name</option>
+                                }
+                            } 
+                        </select>
+                 <ValidationMessage For="@(() => dhbData!.CityId)" class="errortext" /> 
+
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="ZipCode" class="form-label">Zip Code <span class='mandatory_label'>*</span></label>
+                        <InputText class="form-control rounded-0"
+                                   @bind-Value="@dhbData!.Zipcode"
+                                   placeholder="Zip Code"
+                                   readonly="@dhbViewOnly"
+                                   @oninput="FilterToEightDigits" maxlength="8"/>
+                        <ValidationMessage For="@(() => dhbData!.Zipcode)" class="errortext" />
+
+                    </div>
+                </div>
+                <br />
+                
+                @if (SaveEditButton == Operation.Edit || SaveEditButton == Operation.View)
+                {
+                    <div class="col-xl-4 col-md-6 col-4">
+                        <div class="form_label_field_cont">
+                            <div class="form_container radio_form_container">
+                                <label for="dhbStatus" class="form-label">District Status <span class="mandatory_label">*</span></label>
+                                <div class="common_radio_container d-flex flex-wrap gap-1" readonly="@dhbViewOnly">
+                                    <div class="form-check d-flex align-items-center gap-1">
+                                        <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault1"
+                                        value="Active"
+                                        @onchange="(e) => dhbData.Status = e.Value?.ToString()"
+                                               checked="@(dhbData.Status == "Active")" disabled="@dhbViewOnly">
+                                        <label class="form-check-label mb-0 mt-1" for="flexRadioDefault1">
+                                            Active
+                                        </label>
+                                    </div>
+                                    <div class="form-check d-flex align-items-center gap-1">
+                                        <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault2"
+                                        value="Inactive"
+                                        @onchange="(e) => dhbData.Status = e.Value?.ToString()"
+                                               checked="@(dhbData.Status == "Inactive")" disabled="@dhbViewOnly">
+                                        <label class="form-check-label mb-0 mt-1" for="flexRadioDefault2">
+                                            Inactive
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4 col-md-6 col-4">
+                        <div class="form_label_field_cont">
+                            <label for="CreatedOn" class="form-label">District Creation Date</label>
+                            <input class="form-control" id="CreatedDate" readonly
+                                   value="@(dhbData!.CreatedDate?.ToString("dd MMM, yyyy") ?? "")" />
+                        </div>
+                    </div>
+                }
+            </div>
+
+        </div>
+        @if (!dhbViewOnly)
+        {
+            <div class='form_button_container @actionButtonVisibleCss'>
+                <button type="button" class="secondary_btn common_btn" @onclick="BackConfirmation">Cancel</button>
+                <button type="submit" class="primary_btn common_btn" disabled="@dhbViewOnly">Save District</button>
+            </div>
+        }
+    </div>
+</EditForm>

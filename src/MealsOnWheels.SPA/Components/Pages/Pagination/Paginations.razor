@@ -1,0 +1,41 @@
+﻿@if (_links.Count > 2)
+{
+    <div class="tablePagination">
+        <form class="showlistwrap">
+            <div class="row g-3 align-items-center justify-content-between ">
+                <div class="col-md-6 col-sm-4 col-12">
+                    <div class="d-flex align-items-center">
+                        <label for="inputPassword6" class="show-label">Show Result</label>
+                        <select class="form-select rounded-0" id="validationCustom04" @onchange="OnPageSizeChanged" required>
+                            <option value="10">10</option>
+                            <option selected value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6 col-sm-8 col-12 d-flex justify-content-start justify-content-md-end justify-content-sm-end ">
+                    <nav aria-label="Page navigation example">
+                        <ul class="pagination">
+                            @foreach (var link in _links)
+                            {
+                                if (link.Enabled)
+                                {
+                                    <li @onclick="() => OnSelectedPage(link)" style="cursor: pointer;" class="page-item @(link.Enabled ? null : "disabled") @(link.Active ? "active" : null)  @link.Text">
+                                        <span class=" page-link rounded-0" href="#">@link.Text</span>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="disabled" style="pointer-events:none; cursor:not-allowed">
+                                        <span class="page-link rounded-0">@link.Text</span>
+                                    </li>
+                                }
+                            }
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </form>
+    </div>
+}

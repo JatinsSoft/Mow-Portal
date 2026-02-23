@@ -1,0 +1,61 @@
+﻿<div class="dropdown multiselect-checkbox">
+    @{
+        <button class="form-control form-select dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+            @{
+                if (SelectedItems.Count > 2)
+                {
+                    <span>@SelectedItems.Count Items selected</span>
+                }
+                else if (SelectedItems.Count > 0 && SelectedItems.Count <= 2)
+                {
+                    foreach (var item in SelectedItems)
+                    {
+                        <span>
+                            @item.Name
+                            <button class="remove-btn" @onclick="() => RemoveItem(item)">&#10005;</button>
+                        </span>
+                    }
+                }
+                else
+                {
+                    <labe>@DropdownPlaceholder</labe>
+                }
+            }
+        </button>
+    }
+    <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+        <li class="mx-2 mb-2 multiselect-search">
+            <input class="form-control" type="text" placeholder="Search" @bind="SearchTerm"
+                   @bind:event="oninput" @onkeydown="OnSearchTermChanged" />
+            <button class="remove-btn" @onclick="ClearSearch">✕</button>
+        </li>
+        @{
+            var currentItems = FilteredItems();
+        }
+        @if (currentItems.Count > 0 && Items.Count == currentItems.Count)
+        {
+            bool allSelectedItems = Items.ToList().All(x => x.IsSelected);
+            <li>
+                <div class="form-check d-flex align-items-center">
+                    <input type="checkbox" class="ckkBox val"
+                           value="0" checked="@allSelectedItems"
+                           id="@ItemId" @onchange="OnSelectAllCheckbox" />
+                    <label for="@ItemId" class="form-check-label">@SelectAllText</label>
+                </div>
+            </li>
+        }
+        @foreach (var item in currentItems)
+        {
+            string chkId = $"{ItemId}{item.Name}";
+            <li>
+                <div class="form-check d-flex align-items-center" @onclick="() => OnDivSelect(item)">
+                    <input type="checkbox" id="@chkId" value="@item.Id" class="ckkBox val" data-id="@item.Id"
+                           checked="@item.IsSelected" @onchange="(e) => OnCheckboxChanged(e,item)" style="cursor: pointer;" />
+                    <label class="form-check-label">
+                        @GetItemText(item)
+                    </label>
+                </div>
+            </li>
+        }
+    </ul>
+</div>

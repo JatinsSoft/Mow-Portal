@@ -1,0 +1,33 @@
+
+@font-face {
+    font-family: 'CabinetGrotesk-Thin';
+    src: url('CabinetGrotesk-Thin.otf')  format("opentype");
+}
+@font-face {
+    font-family: 'CabinetGrotesk-Regular';
+    src: url('CabinetGrotesk-Regular.otf')  format("opentype");
+}
+@font-face {
+    font-family: 'CabinetGrotesk-Medium';
+    src: url('CabinetGrotesk-Medium.otf')  format("opentype");
+}
+@font-face {
+    font-family: 'CabinetGrotesk-Light';
+    src: url('CabinetGrotesk-Light.otf')  format("opentype");
+}
+@font-face {
+    font-family: 'CabinetGrotesk-Extralight';
+    src: url('CabinetGrotesk-Extralight.otf')  format("opentype");
+}
+@font-face {
+    font-family: 'CabinetGrotesk-Extrabold';
+    src: url('CabinetGrotesk-Extrabold.otf')  format("opentype");
+}
+@font-face {
+    font-family: 'CabinetGrotesk-Bold';
+    src: url('CabinetGrotesk-Bold.otf')  format("opentype");
+}
+@font-face {
+    font-family: 'CabinetGrotesk-Black';
+    src: url('CabinetGrotesk-Black.otf')  format("opentype");
+}

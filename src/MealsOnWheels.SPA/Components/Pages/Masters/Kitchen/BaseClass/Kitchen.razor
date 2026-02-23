@@ -1,0 +1,113 @@
+﻿@page "/kitchen"
+@using MealsOnWheels.SPA.Components.Pages.Pagination
+@using MealsOnWheels.SPA.Components.Pages.Masters.Kitchen.BaseClass
+@using MealsOnWheels.SPA.Components.Pages.Common
+@inherits KitchenBase
+
+<div class="dashboard_data">
+	<CustomDialog @ref="confirmDialogRef" Message=@ToastMessagesList.DeactiveKitchenConfirmation.GetDescription() OnClose="@OnConfirmDelete" AlertTitle="Confirmation" />
+	<div class="heading_wrapper">
+		<h2 class="common_heading">Kitchen</h2>
+		<div class="btn_switch_container">
+			<div class="common_switch_container">
+				<div class="form-check form-switch">
+					<label class="form-check-label" for="flexSwitchCheckDefault">Show Only Active Kitchen</label>
+					<input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault" checked="@isActive" @onchange="ToggleActive">
+				</div>
+			</div>
+			<div class="common_select">
+				<select class="form-select" @oninput="e => searchDhbInput = e.Value?.ToString() ?? string.Empty" @onchange="SearchBydhb">
+					<option value="">Select District</option>
+					@foreach (var dhbName in dhbDataList.Select(dhb => dhb.DhbName))
+					{
+						<option value="@dhbName">@dhbName</option>
+					}
+				</select>
+			</div>
+			<div class="search_input">
+				<img src="./images/search.svg" alt="search" class="search_icon">
+				<input class="form-control" @oninput="HandleInput" @onkeydown="HandleKeyDown"
+				type="text" placeholder="Search Kitchen" aria-label="default input example" />
+			</div>
+			@if (isAuthorized)
+			{
+				<button class="common_btn" @onclick="CreateKitchen">
+					<img src="./images/plus-solid.svg" alt="plus solid">
+					<span>
+						Add New Kitchen
+					</span>
+				</button>
+			}
+		</div>
+	</div>
+	@if (totalRecords == 0)
+	{
+		<div class="no_data_found_container">
+			<img src="images/new_no_data_found.svg" alt="" />
+			<div class="common_txt">No Data Found</div>
+		</div>
+	}
+	else{
+		<table class="table table-bordered common_table">
+			<thead>
+				<tr>
+					<th scope="col">Kitchen Name</th>
+					<th scope="col">Email</th>
+					<th scope="col">Phone Number</th>
+					<th scope="col">Status</th>
+					<th scope="col">Cut-off Time</th>
+					<th scope="col" class='w-120'>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				@foreach (var kitchen in kitchenDataList)
+				{
+					<tr>
+						<td data-label="Kitchen Name">@kitchen.KitName</td>
+						<td data-label="Email">@kitchen.EmailId</td>
+						<td data-label="Phone Number">@(kitchen.PrimaryCno ?? "N/A")</td>
+						<td data-label="Status" class="status_txt @(kitchen.Status?.ToLower() == StatusType.ActiveStatus.GetDescription().ToLower() ? "active_status" : "in_active_status")">
+							@kitchen.Status
+						</td>
+						<td data-label="Cut-off Time">@kitchen.CutoffTime?.ToString("HH:mm")</td>
+						<td data-label="Actions">
+							<div class="common_links_container">
+								@if (isAuthorized)
+								{
+									<Tooltip Title="Edit">
+										<a class="table_action_btn" @onclick='() => EditKitchenAsync(kitchen)'>
+											<img src="./images/pen-solid.svg" alt="edit">
+										</a>
+									</Tooltip>
+								}
+							<Tooltip Title="View">
+								<a class="table_action_btn ml-16" @onclick='() => ViewKitchen(kitchen)'>
+									<img src="./images/eye-solid.svg" alt="view">
+								</a>
+							</Tooltip>
+								@if (isAuthorized)
+								{
+									<Tooltip Title="Deactive">
+										<a class="table_action_btn ml-16 @(kitchen.Status?.ToLower() == StatusType.ActiveStatus.GetDescription().ToLower() ? "" : "table_action_btn cursor_btn disabled_action")"
+										@onclick="() => { if (kitchen.Status?.ToLower() == StatusType.ActiveStatus.GetDescription().ToLower()) ShowDeleteConfirm(kitchen); }">
+											<img src="./images/xmark-solid.svg" alt="deactive">
+										</a>
+									</Tooltip>
+							    }
+							</div>
+						</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+	<button class="secondary_btn mow_common_btn w-100"
+			@onclick="SelectedPage"
+			hidden="@((totalRecords <= kitchenDataList.Count))">
+		<img src="./images/spinner-solid.svg" alt="Spinner" />
+		<span>Show more...</span>
+	</button>
+	}
+	
+</div>
+
+

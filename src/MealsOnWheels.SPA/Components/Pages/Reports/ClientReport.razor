@@ -1,0 +1,43 @@
+﻿@page "/clientlist"
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Pages.Reports
+
+@inherits ClientReportBase
+
+<CustomDialog @ref="confirmReportDialog" Message=@confirmMessage OnlyOkayRequired="true" AlertTitle=@confirmTitle/>
+
+<div class="dashboard_data">
+    <div class="heading_wrapper">
+        <h2 class="common_heading">Client List Report</h2>
+
+        <div class='report_links'>
+            <NavLink @onclick='()=>GetKitchenClientData(0)' class='back_link blue_link mb-0'>
+                <img src='./images/new_download_icon.svg' alt='Download Report' />
+                Download Report
+            </NavLink>
+        </div>
+    </div>
+    <div class='common_form_container m-0'>
+        <div class='row'>
+            <div class="col-xl-4 col-md-6 col-12">
+                <div class="form_label_field_cont">
+                    <label for="Kitchen" class="form-label">Select Kitchen <span class='mandatory_label'>*</span></label>
+                    <select class="form-select" aria-label="Default select example" @onchange="OnChangedKitchen" placeholder="Select Kitchen Association">
+                        <option selected value="">Select Kitchen</option>
+                        @foreach (var user in itemKitchen)
+                        {
+                            if (kitchenData.Id == user.Id)
+                            {
+                                <option value="@user.Id" selected="@user.Id">@user.KitName</option>
+                            }
+                            else
+                            {
+                                <option value="@user.Id">@user.KitName</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

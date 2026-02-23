@@ -1,0 +1,89 @@
+﻿@page "/driverlist"
+@using MealsOnWheels.SPA.Components.Pages.Reports.DriverList
+@using MealsOnWheels.SPA.Components.Pages.Common
+@inherits DriverListBase
+<CustomDialog @ref="confirmReportDialog" Message=@confirmMessage OnlyOkayRequired="true" AlertTitle=@confirmTitle />
+
+
+<div class="dashboard_data">
+    <div class="heading_wrapper">
+        <h2 class="common_heading">Driver List Report</h2>
+        <div class='report_links'>
+            <button class='back_link blue_link mb-0' id="traylist" @onclick="GenerateReport">
+                <img src='./images/new_download_icon.svg' alt='Download Report' />
+                Download Report
+            </button>
+        </div>
+    </div>
+
+    <div class='common_form_container m-0'>
+        <div class='row'>
+            <div class="col-xl-4 col-md-6 col-12">
+                <div class="form_label_field_cont">
+                    <label for="Kitchen" class="form-label">Kitchen <span class='mandatory_label'>*</span></label>
+                    <select class="form-select" aria-label="Default select example" @onchange="OnChangedKitchen" placeholder="Select Kitchen Association">
+                        <option selected value="0">Select Kitchen Name</option>
+                        @foreach (var user in itemKitchen)
+                        {
+                            if (kitchenData.KitName == user.KitName)
+                            {
+                                <option value="@user.Id" selected="@user.Id">@user.KitName</option>
+                            }
+                            else
+                            {
+                                <option value="@user.Id">@user.KitName</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-6 col-12">
+                <div class="form_label_field_cont">
+                    <label for="Type" class="form-label">Type <span class='mandatory_label'>*</span></label>
+                    <select class="form-select" aria-label="Default select example" @onchange="OnReportTypeChanged">
+                        <option selected value="">Select Type</option>
+                        <option value="Today">Today</option>
+                        <option value="Tomorrow">Tomorrow</option>
+                        <option value="Custom">Custom</option>
+                    </select>
+                </div>
+            </div>
+            @if (selectedReportType == DriverListDate.Custom)
+            {
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="form_label_field_cont">
+                                    <label for="Dateofbirth" class="form-label">From</label>
+                                    <DateInput TValue="DateOnly" @bind-Value="@StartDateOnly" Placeholder="From" class="form-control-sm" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form_label_field_cont">
+                                    <label for="Dateofbirth" class="form-label">To</label>
+                                    <DateInput TValue="DateOnly" @bind-Value="@EndDateOnly" Placeholder="To" class="form-control-sm" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+          
+        </div>
+    </div>
+</div>
+
+
+@code {
+    private DateOnly customDate = DateOnly.FromDateTime(DateTime.Now);
+
+    private void OnReportTypeChanged(ChangeEventArgs e)
+    {
+        if (Enum.TryParse<DriverListDate>(e.Value?.ToString(), out var reportType))
+        {
+            selectedReportType = reportType;
+        }
+    }
+}

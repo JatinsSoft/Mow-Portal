@@ -1,0 +1,143 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@using static MealsOnWheels.SPA.CommonHelper.CommonEnums
+@using MealsOnWheels.SPA.CommonHelper
+@namespace MealsOnWheels.SPA.Components.Pages
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0 maximum-scale=1.0;">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+
+    <base href="@PageRouteTo.Login.GetDescription()" />
+     
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css' rel='stylesheet'>
+    <link href="_content/Blazor.Bootstrap/blazor.bootstrap.css" rel="stylesheet" />
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/main.css" rel="stylesheet" />
+    <link rel="icon" type="image/x-icon" href="./images/favicon.png">
+    <title>MOW : @ViewBag.Title</title>
+
+    <component type="typeof(HeadOutlet)" render-mode="ServerPrerendered" />
+</head>
+<body>
+   
+
+            <div class="d-none d-md-block">
+                <div id="carouselExampleDark" class="carousel carousel-dark slide">
+                    <div class="carousel-indicators">
+                        <button type="button" data-bs-target="#carouselExampleDark" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                        <button type="button" data-bs-target="#carouselExampleDark" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                        <button type="button" data-bs-target="#carouselExampleDark" data-bs-slide-to="2" aria-label="Slide 3"></button>
+                    </div>
+                    <div class="carousel-inner">
+                        <div class="carousel-item active" data-bs-interval="10000">
+
+                            <div class="carousel-caption">
+                                <p>IRM is essential because data breaches can lead to severe consequences, including financial losses, reputational damage, legal penalties, and operational disruptions</p>
+                            </div>
+                        </div>
+                        <div class="carousel-item" data-bs-interval="2000">
+
+                            <div class="carousel-caption">
+                                <p>IRM is essential because data breaches can lead to severe consequences, including financial losses, reputational damage, legal penalties, and operational disruptions</p>
+                            </div>
+                        </div>
+                        <div class="carousel-item">
+
+                            <div class="carousel-caption">
+                                <p>IRM is essential because data breaches can lead to severe consequences, including financial losses, reputational damage, legal penalties, and operational disruptions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+      
+        @RenderBody()
+  
+
+    <div id="toastContainer" class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 99999;"></div>
+
+    <script src="/js/popper.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+    <script src="/js/common.js" defer></script>
+    <script>
+        function invokeTogglePassword() {
+            document.getElementById('togglePassword').addEventListener('click', function () {
+                const passwordField = document.getElementById('password-field');
+                const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordField.setAttribute('type', type);
+                if (type === 'text') {
+                    document.getElementsByClassName('showPassword')[0].classList.remove('d-none');
+                    document.getElementsByClassName('hidePassword')[0].classList.add('d-none');
+                }
+                else {
+                    document.getElementsByClassName('hidePassword')[0].classList.remove('d-none');
+                    document.getElementsByClassName('showPassword')[0].classList.add('d-none');
+                }
+            });
+        }
+
+        function invokeToggleConfirmPassword() {
+            document.getElementById('toggleConfirmPassword').addEventListener('click', function () {
+                const passwordField = document.getElementById('confirm-password-field');
+                const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordField.setAttribute('type', type);
+                if (type === 'text') {
+                    document.getElementsByClassName('showConfirmPassword')[0].classList.remove('d-none');
+                    document.getElementsByClassName('hideConfirmPassword')[0].classList.add('d-none');
+                }
+                else {
+                    document.getElementsByClassName('hideConfirmPassword')[0].classList.remove('d-none');
+                    document.getElementsByClassName('showConfirmPassword')[0].classList.add('d-none');
+                }
+            });
+        }
+    </script>
+    <script>
+        // Dynamically injected JavaScript
+        @if (ViewData["TriggerToastJS"] != null)
+        {
+            <text>
+                @Html.Raw(ViewData["TriggerToastJS"])
+            </text>
+        }
+            function showToast(message, type) {
+                if (type == 'error') {
+                    type = 'toast bg-danger';
+                }
+                else {
+                    type = 'toast';
+                }
+                const duration = 5000;
+                const toastContainer = document.getElementById('toastContainer');
+
+                // Create a new toast element
+                const toast = document.createElement('div');
+                toast.role = "alert";
+                toast.className = `${type} align-items-center border-0 show`;
+                toast.innerHTML = `<div class="d-flex">
+                                                <div class="toast-body">${message}</div>
+                                                <button type="button" class="btn-close btn-close-text-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                                                </div>`;
+
+                // Append the toast to the container
+                toastContainer.appendChild(toast);
+
+                // Automatically remove the toast after the specified duration
+                setTimeout(() => {
+                    toast.remove();
+                }, duration);
+            }
+    </script>
+
+     @RenderSection("Scripts", required: false)
+</body>
+</html>

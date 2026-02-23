@@ -1,0 +1,91 @@
+﻿@page "/addexitreason/{ViewOnly:int?}"
+@using MealsOnWheels.SPA.Components.Pages.Pagination
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Pages.ExitReasons
+@inherits AddExitReasonsBase
+<EditForm Model="@exitReasonsData" class="common_body" FormName="add-exit-reason">
+	<div class="common_form_container">
+		<div class="heading_wrapper d-flex justify-content-between align-items-center">
+			<h2 class="common_heading">@GetExitReasonHeading()</h2>
+			@if (exitViewOnly)
+			{
+				<div class='form_button_container'>
+					<button type="button" class="secondary_btn common_btn" @onclick="GoBack">Back</button>
+					<button class="secondary_btn common_btn" @onclick='() => EditExitReason(exitReasonsData)'>Edit</button>
+				</div>
+			}
+		</div>
+		<FluentValidationValidator />
+		<div class="row">
+			<CustomDialog @ref="confirmDialogRef" Message=@ToastMessagesList.CancelConfirmation.GetDescription() OnClose="@OnBackConfirmed" AlertTitle="Confirmation" />
+			<CustomDialog @ref="confirmationDialog" Message=@ToastMessagesList.ExitEditSuccess.GetDescription() AlertTitle="Information" OnlyOkayRequired="true" OnClose="GoBack" />
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label for="ExitReasonID" class="form-label">Exit Reason ID</label>
+					<input type="text" class="form-control" id="ExitReasonID" placeholder='Exit Reason ID' @bind-value="@exitReasonsData.ExitReasonId" readonly>
+				</div>
+			</div>
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label for="ExitReason" class="form-label">Exit Reason <span class='mandatory_label'>*</span></label>
+					<input type="text" class="form-control" id="ExitReason" placeholder='Exit Reason' maxlength="128" @bind-value="@exitReasonsData.ExitReason" readonly="@exitViewOnly">
+					<ValidationMessage For="@(() => exitReasonsData.ExitReason)" class="errortext" />
+				</div>
+			</div>
+			@if (applicationId != 0)
+			{
+				<div class="col-xl-4 col-md-6 col-12">
+					<div class="form_label_field_cont">
+						<label for="ExitReasonStatus" class="form-label">Exit Reason Status <span class='mandatory_label'>*</span></label>
+						<div class="form_container">
+							<div class="form-check">
+								<input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault1"
+								value="Active"
+								@onchange="(e) => exitReasonsData.Status = e.Value?.ToString()"
+								checked="@(exitReasonsData.Status == "Active")" disabled="@exitViewOnly">
+								<label class="form-check-label" for="flexRadioDefault1">
+									Active
+								</label>
+							</div>
+							<div class="form-check">
+								<input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault2"
+								value="Inactive"
+								@onchange="(e) => exitReasonsData.Status = e.Value?.ToString()"
+								checked="@(exitReasonsData.Status == "Inactive")" disabled="@exitViewOnly">
+								<label class="form-check-label" for="flexRadioDefault2">
+									Inactive
+								</label>
+							</div>
+						</div>
+					</div>
+				</div>
+			}
+			@if (exitViewOnly || exitReasonsData.Id > 0)
+			{
+				<div class="col-xl-4 col-md-6 col-12">
+					<div class="form_label_field_cont">
+						<label for="ExitReasonCreationDate" class="form-label">Exit Reason Creation Date <span class='mandatory_label'>*</span></label>
+						<input value="@(exitReasonsData.CreatedDate?.ToString("dd MMM, yyyy") ?? "")" class="form-control" id="ExitReasonCreationDate" readonly />
+					</div>
+				</div>
+			}
+		</div>
+	</div>
+	@if (!exitViewOnly)
+	{
+		<div class='form_button_container'>
+			<button type="button" class="secondary_btn common_btn" @onclick="BackConfirmation">Cancel</button>
+			<button type="submit" class="primary_btn common_btn" @onclick="Save">Save Exit Reason</button>
+		</div>
+	}
+</EditForm>
+@code {
+	private string GetExitReasonHeading()
+	{
+		if (exitViewOnly)
+		{
+			return "View Exit Reason";
+		}
+		return exitReasonsData!.Id > 0 ? "Edit Exit Reason" : "Add Exit Reason";
+	}
+}

@@ -1,0 +1,101 @@
+﻿@using MealsOnWheels.SPA.Components.Pages.Masters.EditClientSequence.BaseClass
+@page "/clientSequence"
+@inherits ClientSequenceBase
+
+<div class="dashboard_data">
+    <div class="heading_wrapper">
+        <h2 class="common_heading">Edit Client Sequence</h2>
+        <div class="btn_switch_container">
+            <!-- Kitchen Dropdown -->
+            <div class="form_label_field_cont label_select_horizontal">
+                <label for="Kitchen" class="form-label">Kitchen <span class='mandatory_label'>*</span></label>
+                <select class="form-select" aria-label="Default select example" @onchange="OnChangedKitchen" placeholder="Select Kitchen Association">
+                    <option selected value="">Select Kitchen Name</option>
+                    @foreach (var user in itemKitchen)
+                    {
+                        <option value="@user.Id">@user.KitName</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Route Dropdown -->
+            <div class="form_label_field_cont label_select_horizontal">
+                <label for="Route" class="form-label">Route <span class='mandatory_label'>*</span></label>
+                <select class="form-select" aria-label="Default select example" @onchange="OnChangedRoute" placeholder="Select Route">
+                    <option selected>Select Route</option>
+                    @foreach (var user in filteredRouteList)
+                    {
+                        <option value="@user.Id">@user.RouteName</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client Sequence Table -->
+    <table class="table table-bordered common_table">
+        <thead>
+            <tr>
+                <th scope="col" class='w-75'>Mow ID</th>
+                <th scope="col" class='w-245'>Name</th>
+                <th scope="col" class='w-325'>Address 1</th>
+                <th scope="col">Suburb</th>
+                <th scope="col" class='table_header_icon_container'>
+                    Sequence No
+                    <div class='table_header_icon'>
+                        <img src='./images/caret-up-solid.svg' alt='caret up'
+                             class="@(isAscending && _currentSortColumn == StatusType.SequenceNumber.GetDescription() ? StatusType.SequenceActive.GetDescription() : "")"
+                             @onclick='() => Sorting(StatusType.SequenceNumber.GetDescription() , true)' />
+                        <img src='./images/caret-down-solid.svg' alt='caret down'
+                             class="@(!isAscending && _currentSortColumn ==StatusType.SequenceNumber.GetDescription()  ? StatusType.SequenceActive.GetDescription(): "")"
+                             @onclick='() => Sorting(StatusType.SequenceNumber.GetDescription() , false)' />
+                    </div>
+                </th>
+
+                <th scope="col" class='w-120'>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var editClient in filteredClientSequenceDataList)
+            {
+                <tr>
+                    <td data-label="Mow ID">@editClient.UserId</td>
+                    <td data-label="Name">@($"{editClient.FirstName} {editClient.LastName}")</td>
+                    <td data-label="Address 1">@editClient.Address1</td>
+                    <td data-label="Suburb">@editClient.Suburb</td>
+                    <td data-label="Sequence No">
+                        <div class="form_label_field_cont">
+                            <input type="number" class="form-control"
+                            @bind="editClient.SequenceNo"
+                            @oninput="() => editClient.IsSequenceNoEdited = true"
+                            placeholder="Sequence No" />
+                        </div>
+                    </td>
+                    <td data-label="Actions">
+                        <div class="common_links_container">
+                            @if (editClient.IsSequenceNoEdited)
+                            {
+                                <Tooltip Title="Save">
+                                    <button class="table_action_btn cursor_btn" @onclick="() => UpdateSequenceNo(editClient)">
+                                        <img src="./images/save-solid.svg" alt="save">
+                                    </button>
+                                </Tooltip>
+                            }
+                            else
+                            {
+                               
+                                    <button class="table_action_btn cursor_btn disabled_action" disabled>
+                                        <img src="./images/save-solid.svg" alt="save">
+                                    </button>
+                        
+                            }
+                        </div>
+                    </td>
+
+                </tr>
+            }
+
+            </tbody>
+        </table>
+
+</div>

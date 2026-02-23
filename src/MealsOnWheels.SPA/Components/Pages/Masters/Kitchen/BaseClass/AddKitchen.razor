@@ -1,0 +1,243 @@
+﻿@page "/add-kitchen/{ViewOnly:int?}"
+@using MealsOnWheels.SPA.Components.Models.Common.MultiSelectData
+@using MealsOnWheels.SPA.Components.Pages.Common
+@namespace MealsOnWheels.SPA.Components.Pages.Masters.Kitchen
+@using MealsOnWheels.SPA.Components.Pages.Masters.Kitchen.BaseClass
+@inherits AddKitchenBase
+<EditForm Model="@kitchenData" class="common_body" FormName="add-kitchen">
+	<div class="common_form_container">
+		<div class="heading_wrapper d-flex justify-content-between align-items-center">
+			<h2 class="common_heading">@GetKitchenHeading()</h2>
+			@if (kitchenViewOnly)
+			{
+				<div class='form_button_container'>
+					<button type="button" class="secondary_btn common_btn" @onclick="GoBack">Back</button>
+					<button class="secondary_btn common_btn" @onclick='() => EditKitchenAsync(kitchenData)'>Edit</button>
+				</div>
+			}
+		</div>
+		<FluentValidationValidator />
+		<div class="row">
+			<CustomDialog @ref="confirmDialogRef" Message=@ToastMessagesList.CancelConfirmation.GetDescription() OnClose="@OnBackConfirmed" AlertTitle="Confirmation" />
+			<CustomDialog @ref="confirmationDialog" Message=@ToastMessagesList.KitchenEditSuccess.GetDescription() AlertTitle="Information" OnlyOkayRequired="true" OnClose="GoBack" />
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label for="kitchenId" class="form-label">Kitchen ID</label>
+					<input class="form-control" id="kitchenId" @bind-value="@kitchenData.KitId" placeholder='Kitchen ID' readonly>
+				</div>
+			</div>
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label for="kitchenName" class="form-label">Kitchen Name <span class='mandatory_label'>*</span></label>
+					<input type="text" class="form-control" id="kitchenName" @bind-value="@kitchenData.KitName" maxlength="128" placeholder='Kitchen Name' readonly="@kitchenViewOnly">
+					<ValidationMessage For="@(() => kitchenData.KitName)" class="errortext" />
+				</div>
+			</div>
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label for="kitchenEmail" class="form-label">Kitchen Email <span class='mandatory_label'>*</span></label>
+					<InputText class="form-control" id="kitchenEmail" @bind-value="@kitchenData.EmailId" placeholder='Kitchen Email ' maxlength="128" readonly="@kitchenViewOnly" />
+					<ValidationMessage For="@(() => kitchenData.EmailId)" class="errortext" />
+				</div>
+			</div>
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label for="PrimaryContactNumber" class="form-label">Primary Contact Number <span class='mandatory_label'>*</span></label>
+					<input type="text" class="form-control" id="PrimaryContactNumber" @bind-value="@kitchenData.PrimaryCno" placeholder='Primary Contact Number' maxlength="12" readonly="@kitchenViewOnly">
+					<ValidationMessage For="@(() => kitchenData.PrimaryCno)" class="errortext" />
+				</div>
+			</div>
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label for="kitchenAddress" class="form-label">Kitchen Address<span class='mandatory_label'>*</span></label>
+					<input type="text" class="form-control" id="kitchenAddress" @bind-value="@kitchenData.KitAddress" placeholder='Kitchen Address' maxlength="256" readonly="@kitchenViewOnly">
+					<ValidationMessage For="@(() => kitchenData.KitAddress)" class="errortext" />
+				</div>
+			</div>
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label for="City" class="form-label">City <span class='mandatory_label'>*</span></label>
+					<select class="form-select" aria-label="Default select example" @onchange="OnChangedCity" disabled="@kitchenViewOnly">
+						<option selected disabled value="">Select City</option>
+						@foreach (var user in itemsCity)
+						{
+							if (kitchenData.CityName == user.Name)
+							{
+								<option value="@user.Id" selected="@user.Id">@user.Name</option>
+							}
+							else
+							{
+								<option value="@user.Id">@user.Name</option>
+							}
+						}
+					</select>
+					<ValidationMessage For="@(() => kitchenData.CityName)" class="errortext" />
+				</div>
+			</div>
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label for="ZipCode" class="form-label">Zip Code <span class='mandatory_label'>*</span></label>
+					<input type="text" class="form-control" id="ZipCode" @bind-value="@kitchenData.Zipcode" placeholder='Zip Code' maxlength="8" readonly="@kitchenViewOnly">
+					<ValidationMessage For="@(() => kitchenData.Zipcode)" class="errortext" />
+				</div>
+			</div>
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label class="form-label">Cut-off Time <span class="mandatory_label">*</span></label>
+					<TimePicker TimeOnlyValue="@cutoffTimeOnly" TimeOnlyValueChanged="@((TimeOnly t) => cutoffTimeOnly = t)" IsReadOnly="@kitchenViewOnly" />
+				</div>
+			</div>
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label class="form-label">Forecast Cut-off Time <span class="mandatory_label">*</span></label>
+					<TimePicker TimeOnlyValue="@forecastCutoffTimeOnly" TimeOnlyValueChanged="@((TimeOnly t) => forecastCutoffTimeOnly = t)" IsReadOnly="@kitchenViewOnly" />
+				</div>
+			</div>
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label for="CostCenter" class="form-label">Cost Center <span class='mandatory_label'>*</span></label>
+					<input type="text" class="form-control" id="CostCenter" @bind-value="@kitchenData.CostCenter" placeholder='Cost Center' maxlength="129" readonly="@kitchenViewOnly">
+					<ValidationMessage For="@(() => kitchenData.CostCenter)" class="errortext" />
+				</div>
+			</div>
+
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label for="District" class="form-label" readonly="@kitchenViewOnly">District<span class='mandatory_label'>*</span></label>
+					<select class="form-select" aria-label="Default select example" @onchange="OnChangedDhb" disabled="@kitchenViewOnly">
+						<option selected disabled value="">Select District</option>
+						@foreach (var name in dhbNamesList.Select(user => user.Name))
+						{
+							var isSelected = kitchenData.DhbNames != null && kitchenData.DhbNames.Count > 0 && kitchenData.DhbNames[0] == name;
+
+							<option value="@name" selected="@isSelected">@name</option>
+						}
+					</select>
+					<ValidationMessage For="@(() => kitchenData.DhbNames)" class="errortext" />
+				</div>
+			</div>
+
+
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label for="Drivers Note" class="form-label" readonly="@kitchenViewOnly">Drivers Note <span class='mandatory_label'>*</span></label>
+					<textarea rows="4" cols="50"  class="form-control" id="DriversNote" @bind="@kitchenData.DriversNote" placeholder='Drivers Note' readonly="@kitchenViewOnly"></textarea>
+					<ValidationMessage For="@(() => kitchenData.DriversNote)" class="errortext" />
+				</div>
+			</div>
+			@if (kitchenViewOnly || kitchenData.Id > 0)
+			{
+				<div class="col-xl-4 col-md-6 col-12">
+					<div class="form_label_field_cont">
+						<label for="CreatedDate" class="form-label">
+							Kitchen Creation Date <span class='mandatory_label'>*</span>
+						</label>
+						<input class="form-control" id="CreatedDate" readonly
+							   value="@(kitchenData.CreatedDate?.ToString("dd MMM, yyyy") ?? "")" />
+						<ValidationMessage For="@(() => kitchenData.CreatedDate)" class="errortext" />
+					</div>
+				</div>
+			}
+			@if (applicationId != 0)
+			{
+				<div class="col-xl-4 col-md-6 col-12">
+					<div class="form_label_field_cont">
+						<div class="form_container radio_form_container">
+							<label for="KitchenStatus" class="form-label">Kitchen Status <span class="mandatory_label">*</span></label>
+							<div class="common_radio_container d-flex flex-wrap gap-1" readonly="@kitchenViewOnly">
+								<div class="form-check d-flex align-items-center gap-1">
+									<input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault1"
+										   value="Active"
+										   @onchange="(e) => kitchenData.Status = e.Value?.ToString()"
+										   checked="@(kitchenData.Status == "Active")" disabled="@kitchenViewOnly">
+									<label class="form-check-label mb-0 mt-1" for="flexRadioDefault1">
+										Active
+									</label>
+								</div>
+								<div class="form-check d-flex align-items-center gap-1">
+									<input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault2"
+										   value="Inactive"
+										   @onchange="(e) => kitchenData.Status = e.Value?.ToString()"
+										   checked="@(kitchenData.Status == "Inactive")" disabled="@kitchenViewOnly">
+									<label class="form-check-label mb-0 mt-1" for="flexRadioDefault2">
+										Inactive
+									</label>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			}
+			<div class="col-xl-12">
+				@if (!kitchenViewOnly && kitchenData.Id > 0)
+				{
+					<button type="button" @onclick="ToggleDriversAssociationAndRoutes" class="secondary_btn mow_common_btn w-100">
+						<img src="./images/@(showDetails ? "eye-slash-solid.svg" : "eye-solid.svg")" alt="toggle icon" />
+						@(showDetails ? "Hide Details" : "Show Drivers Association & Routes")
+					</button>
+				}
+			</div>
+			@if (showDetails)
+			{
+				<div class="col-xl-12">
+					<div class="show_more_data_container">
+						<div class="show_more_data_content">
+							<div class='show_more_data_heading'>
+								<h5 class='common_heading'>Drivers Association</h5>
+							</div>
+
+							@if (kitchenData.DriverAssociationNames != null && kitchenData.DriverAssociationNames.Count > 0)
+							{
+								<ul class='show_more_data_text'>
+									@foreach (var name in kitchenData.DriverAssociationNames)
+									{
+										<li class='common_txt'>@name</li>
+									}
+								</ul>
+							}
+							else
+							{
+								<p class='errortext'>No driver associations available.</p>
+							}
+						</div>
+						<div class="show_more_data_content">
+							<div class='show_more_data_heading'>
+								<h5 class='common_heading'>Routes</h5>
+							</div>
+							@if (kitchenData.RouteNames != null && kitchenData.RouteNames.Count > 0)
+							{
+								<ul class='show_more_data_text'>
+									@foreach (var route in kitchenData.RouteNames)
+									{
+										<li class='common_txt'>@route</li>
+									}
+								</ul>
+							}
+							else
+							{
+								<p class='errortext'>No routes available.</p>
+							}
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+		@if (!kitchenViewOnly)
+		{
+			<div class='form_button_container'>
+				<button type="button" class="secondary_btn common_btn" @onclick="BackConfirmation">Cancel</button>
+				<button type="submit" class="primary_btn common_btn" @onclick="Save">Save Kitchen</button>
+			</div>
+		}
+	</div>
+</EditForm>
+@code {
+	private string GetKitchenHeading()
+	{
+		if (kitchenViewOnly)
+		{
+			return "View Kitchen";
+		}
+		return kitchenData!.Id > 0 ? "Edit Kitchen" : "Add Kitchen";
+	}
+}

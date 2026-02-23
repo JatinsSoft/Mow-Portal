@@ -1,0 +1,198 @@
+﻿@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<div class="dashboard_sidebar">
+    <div class="dashboard_sidebar_top">
+        <div class="logo_hamburger">
+            <div class="sidebar_logo" aria-label="Bootstrap">
+                <img src="/images/tastelife-white.svg" class="sidebar_open_logo">
+                <img src="/images/mow_logo_small.svg" class="sidebar_collapsed_logo">
+            </div>
+            <div class="icon_sidebar_collapsed">
+                <img src="./images/xmark-solid.svg"  alt='cross'>
+            </div>
+        </div>
+        <ul class="sidebar_lists">
+            @if (SelectedUserRoles == null || SelectedUserRoles.Count == 0 || SelectedUserRoles.Any(x => x.Name == "Anonymous"))
+            {
+            <li>
+                <a href="javascript:void(0)" class="text-white"><em>Loading...</em>  </a>
+            </li>
+            }
+            else
+            {
+                if (SelectedUserRoles.Any(x => x.Name == "Administrator"))
+                {
+                    <li class="single @(IsActiveRoute(PageRouteTo.UserManagement.GetDescription()) ? "active" : "" )">
+                        <a href="@(PageRouteTo.UserManagement.GetDescription())">
+                            <img src="./images/sidebar_images/user_management.svg" alt="User Management">
+                            <span class="sidebar_list_txt">User Management</span>
+                        </a>
+                    </li>
+                }
+                if (SelectedUserRoles.Any(x => x.Name == "Administrator") || SelectedUserRoles.Any(x => x.Name == "Executive"))
+                {
+                    <li class="single @(IsActiveRoute(PageRouteTo.Client.GetDescription()) ? "active" : "" )">
+
+                        <a href="@(PageRouteTo.Client.GetDescription())" class="@clientClass">
+                            <img src="./images/sidebar_images/client.svg" alt="Client">
+                            <span class="sidebar_list_txt">Client</span>
+                        </a>
+                    </li>
+                }
+            if (SelectedUserRoles.Any(x => x.Name == "Administrator") || SelectedUserRoles.Any(x => x.Name == "Executive"))
+            {
+
+                    <li class="single @(IsActiveRoute(PageRouteTo.Dashboard.GetDescription()) ? "active" : "" )">
+                        <a href="@(PageRouteTo.Dashboard.GetDescription())">
+                            <img src="./images/sidebar_images/dashboard.svg" alt="Dashboard">
+                            <span class="sidebar_list_txt">Dashboard</span>
+                        </a>
+                    </li>
+            }
+            if (SelectedUserRoles.Any(x => x.Name == "Administrator") || SelectedUserRoles.Any(x => x.Name == "Executive"))
+            {
+
+                    <li class="single @(IsActiveRoute(PageRouteTo.ClientSequence.GetDescription()) ? "active" : "" )">
+                        <a href="@(PageRouteTo.ClientSequence.GetDescription())">
+                            <img src="./images/sidebar_images/edit_client_sequence.png" alt="Edit Client Sequence">
+                            <span class="sidebar_list_txt">Edit Client Sequence</span>
+                        </a>
+                    </li>
+            }
+            if (SelectedUserRoles.Any(x => x.Name == "Administrator") || SelectedUserRoles.Any(x => x.Name == "Executive") || SelectedUserRoles.Any(x => x.Name == "Kitchen"))
+            {
+                   
+                    <!-- Reports -->
+                    <li class="sidebar_inner_links_container">
+                        <a href="javascript:void(0);" @onclick="ToggleReports">
+                            <img src="./images/sidebar_images/reports.svg" alt="Reports">
+                            <span class="sidebar_list_txt">Reports</span>
+                        </a>
+                        <ul class="sidebar_inner_links @(showReports ? "" : "d-none")">
+                            <li class="@(IsActiveRoute(PageRouteTo.ClientListReport.GetDescription()) ? "active" : "" )">
+                                <a href="@(PageRouteTo.ClientListReport.GetDescription())"><img src="./images/sidebar_images/DHB.svg"><span class="sidebar_list_txt">Client List</span></a>
+                            </li>
+
+                            @if (SelectedUserRoles.Any(x => x.Name == "Administrator"))
+                            {
+                                <li class="@(IsActiveRoute(PageRouteTo.DriverListAssociation.GetDescription()) ? "active" : "" )">
+                                    <a href="@(PageRouteTo.DriverListAssociation.GetDescription())"> <img src="./images/sidebar_images/Drivers_Association.svg">
+                                        <span class="sidebar_list_txt">Drivers Association</span>
+                                    </a>
+                                </li>
+                            }
+                            <li class="@(IsActiveRoute(PageRouteTo.DriverList.GetDescription()) ? "active" : "" )">
+                                <a href="@(PageRouteTo.DriverList.GetDescription())"><img src="./images/sidebar_images/Kitchen.svg"><span class="sidebar_list_txt">Drivers List</span></a>
+                            </li>
+                            <li class="@(IsActiveRoute(PageRouteTo.ExceptionReport.GetDescription()) ? "active" : "" )">
+                                <a href="@(PageRouteTo.ExceptionReport.GetDescription())"><img src="./images/sidebar_images/Route.svg"><span class="sidebar_list_txt">Exceptions</span></a>
+                            </li>
+                            <li class="@(IsActiveRoute(PageRouteTo.Label.GetDescription()) ? "active" : "" )">
+                                <a href="@(PageRouteTo.Label.GetDescription())"><img src="./images/sidebar_images/Route.svg"><span class="sidebar_list_txt">Labels</span></a>
+                            </li>
+                            <li class="@(IsActiveRoute(PageRouteTo.TrayList.GetDescription()) ? "active" : "" )">
+                                <a href="@(PageRouteTo.TrayList.GetDescription())"><img src="./images/sidebar_images/Route.svg"><span class="sidebar_list_txt">Tray List</span></a>
+                            </li>
+                        </ul>
+                    </li>
+             }
+            if (SelectedUserRoles.Any(x => x.Name == "Administrator") || SelectedUserRoles.Any(x => x.Name == "Executive"))
+            {
+
+                    <!-- Site Handlers -->
+                    <li class="sidebar_inner_links_container">
+                        <a href="javascript:void(0);" @onclick="ToggleSiteHandlers">
+                            <img src="./images/sidebar_images/site_handlers.svg" alt="Site Handlers">
+                            <span class="sidebar_list_txt">Site Handlers</span>
+                        </a>
+                        <ul class="sidebar_inner_links @(showSiteHandlers ? "" : "d-none")">
+                            <li>
+                                <a href="@(PageRouteTo.Dhb.GetDescription())"><img src="./images/sidebar_images/DHB.svg"><span class="sidebar_list_txt">District</span></a>
+                            </li>
+                            <li>
+                                <a href="@(PageRouteTo.Kitchen.GetDescription())"><img src="./images/sidebar_images/Kitchen.svg"><span class="sidebar_list_txt">Kitchen</span></a>
+                            </li>
+                            <li>
+                                <a href="/Route"><img src="./images/sidebar_images/Route.svg"><span class="sidebar_list_txt">Route</span></a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- Page Settings -->
+                    <li class="sidebar_inner_links_container">
+                        <a href="javascript:void(0);" @onclick="TogglePageSettings">
+                    <img src="./images/sidebar_images/page_settings.svg" alt="Page Settings">
+                    <span class="sidebar_list_txt">Page Settings</span>
+                </a>
+                <ul class="sidebar_inner_links @(showPageSettings ? "" : "d-none")">
+                    <li>
+                        <a href="@("/referrers")"><img src="./images/sidebar_images/ReferralSource.svg"><span class="sidebar_list_txt">Referral Source</span></a>
+                    </li>
+                    <li>
+                        <a href="@(PageRouteTo.ExitReasons.GetDescription())"><img src="./images/sidebar_images/ExitReasons.svg"><span class="sidebar_list_txt">Exit Reason</span></a>
+                    </li>
+                    <li>
+                        <a href="/driverAssociation"><img src="./images/sidebar_images/Drivers_Association.svg"><span class="sidebar_list_txt">Driver Association</span></a>
+                    </li>
+                    <li>
+                        <a href="@(PageRouteTo.Mealprice.GetDescription())"><img src="./images/sidebar_images/Meal_Price.svg"><span class="sidebar_list_txt">Meal Price</span></a>
+                    </li>
+                    <li>
+                        <a href="@(PageRouteTo.MealType.GetDescription())"><img src="./images/sidebar_images/Meal_Type.svg"><span class="sidebar_list_txt">Meal Type</span></a>
+                    </li>
+                    <li>
+                        <a href="@(PageRouteTo.SpecialInstruction.GetDescription())"><img src="./images/sidebar_images/Special_Instructions.svg"><span class="sidebar_list_txt">Special Instruction</span></a>
+                    </li>
+                    <li>
+                        <a href="@(PageRouteTo.City.GetDescription())"><img src="./images/sidebar_images/Route.svg"><span class="sidebar_list_txt">City</span></a>
+                    </li>
+                    <li>
+                        <a href="@("/ethnicity")"><img src="./images/sidebar_images/Ethnicity.svg"><span class="sidebar_list_txt">Ethnicity</span></a>
+                    </li>
+                </ul>
+                </li>
+                }
+                if (SelectedUserRoles.Any(x => x.Name == "Administrator") || SelectedUserRoles.Any(x => x.Name == "Executive"))
+                {
+                    <li class="single @(IsActiveRoute(PageRouteTo.DHB.GetDescription()) ? "active" : "" )">
+
+                        <a href="@(PageRouteTo.DHB.GetDescription())" >
+                            <img src="./images/sidebar_images/client.svg" alt="DHB">
+                            <span class="sidebar_list_txt">DHB</span>
+                        </a>
+                    </li>
+                }
+                if (SelectedUserRoles.Any(x => x.Name == "Administrator") || SelectedUserRoles.Any(x => x.Name.ToLower() == "dhb"))
+                {
+                    <li class="single @(IsActiveRoute(PageRouteTo.ReferralForm.GetDescription()) ? "active" : "")">
+
+                        <a href="@(PageRouteTo.ReferralForm.GetDescription())" class="@(SelectedUserRoles.Any(x => x.Name.ToLower() == "dhb") ? "active" : "")">
+                            <img src="./images/sidebar_images/ReferralSource.svg" alt="Referral Form">
+                            <span class="sidebar_list_txt">Referral Form</span>
+                        </a>
+                    </li>
+                }
+            }
+        </ul>
+    </div>
+</div>
+
+@code {
+    private bool showReports = false;
+    private bool showSiteHandlers = false;
+    private bool showPageSettings = false;
+
+    private void ToggleReports() => showReports = !showReports;
+    private void ToggleSiteHandlers() => showSiteHandlers = !showSiteHandlers;
+    private void TogglePageSettings() => showPageSettings = !showPageSettings;
+
+    private async Task SetTabTitle(string title)
+    {
+        await JS.InvokeVoidAsync("setDocumentTitle", title);
+    }
+
+    private EventCallback<MouseEventArgs> CreateTabTitleHandlerDashboard =>
+    EventCallback.Factory.Create<MouseEventArgs>(this, () => SetTabTitle("Dashboard"));
+
+}

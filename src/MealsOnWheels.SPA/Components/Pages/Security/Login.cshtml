@@ -1,0 +1,213 @@
+﻿@page "/"
+@using MealsOnWheels.SPA.Components.Pages.Security
+@model MealsOnWheels.SPA.Components.Pages.Security.LoginModel
+@namespace MealsOnWheels.SPA.Components.Pages.Security
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    Layout = "../_SecurityLayout";
+    ViewBag.Title = "Login";
+}
+ 
+<div class="login_page_container" style="background-image:url('./images/logIn_bg.png')">
+    @* <div class='login_page_left'> *@
+        <!-- <img src="./images/login_left.png" alt="Login" /> -->
+        @* <picture class='w-100'>
+            <source srcset="./images/login_left.webp" type="image/webp"> 
+            <img src="./images/login_left.png" alt="Login">
+        </picture> *@
+    @* </div> *@
+    <div class="loginFormWrapper">
+     <form id="myForm" enctype="application/x-www-form-urlencoded" method="post" class="login_page_right common_form_container mb-0">
+        @Html.AntiForgeryToken()
+        <div  class='login_logo_container'>
+            <img src="./images/login_compass_logo.svg" alt="Logo" class="login_logo" />
+        </div>
+        @* <h5 class="compassGroupTitle">Compass Group New Zealand</h5> *@
+            <h5 class="compassGroupTitle">Welcome to Meals on Wheels</h5>
+
+        <div class="form_label_field_cont">
+            <label for="emailid" class="form-label">Email  <span class="mandatory_label">*</span></label>
+            <div style="position:relative">
+                    
+                    <input asp-for="loginModel!.EmailId" id="emailid" type="text" class="form-control loginInput" placeholder="Email" autocomplete="off">
+                <img 
+                     src="~/images/emailIcon.svg"
+                   style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; " />
+
+            </div>
+            <span asp-validation-for="loginModel!.EmailId" class="errortext"></span>
+        </div>
+        <div class="form_label_field_cont">
+            <label for="password" class="form-label">Password  <span class="mandatory_label">*</span></label>
+
+            <div class="input_password_container" style="position: relative;">
+                <input asp-for="loginModel!.Password"
+                       type="password"
+                       id="passwordInput"
+                       class="form-control loginInput"
+                       placeholder="Enter Password"
+                       autocomplete="off" />
+                    <img src="~/images/lockIcon.svg"
+                         style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); cursor: pointer;" />
+
+                <!-- Show icon (eye) -->
+                <img id="eyeIcon"
+                     src="~/images/eye-solid.svg"
+                     alt="Show Password"
+                     onclick="togglePassword()"
+                     style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; display: none;" />
+
+                <!-- Hide icon (eye slash) -->
+                <img id="eyeSlashIcon"
+                     src="~/images/eye-slash-solid.svg"
+                     alt="Hide Password"
+                     onclick="togglePassword()"
+                     style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer;" />
+            </div>
+
+            <span asp-validation-for="loginModel!.Password" class="errortext"></span>
+        </div>
+
+            <div class="d-flex justify-content-between align-items-center gap-2 login_signWrap mb-3">
+                <label class="form-label d-flex align-items-center gap-2" style="margin-bottom:0">
+                    <input type="checkbox" name="RememberMe" />
+                    Remember Me
+                </label>
+                <a id="lnkForgotPassword" class="form-label" style="margin-bottom:0;text-decoration:underline;cursor:pointer"  onclick="openDialog()">Forgot Password?</a>
+            </div>
+
+        <button id="btnLogin" type="submit" class="primary_btn common_btn" onclick="disableButton(true,'Login')">
+            Log in
+        </button>
+         <a id="lnkForgotPassword" class="primary_btn BRcommon_btn mt-4">Create an account</a>
+        <button id="btnWinAuthLogin" type="submit" class="btn primaryOutlineButton rounded-0 d-none" onclick="disableButton(true,'WinAuthLogin')">
+            <span>Windows Authentication</span>
+        </button>
+
+        <div class="d-flex align-items-center my-1 orSection">
+            <hr class="flex-grow-1 border-1">
+            <span class="px-2">Or</span>
+            <hr class="flex-grow-1 border-1 ">
+        </div>
+
+            <a id="btnLogin" href="Security/SSOLogin?handler=Login" class="primary_btn BRcommon_btn d-flex justify-content-center align-items-center gap-2 ">
+                <img src="~/images/lucide_key.svg" />    SSO Login
+        </a>
+        <div class="custom_dialog  modal-overlay d-none forgot_password_popup">
+            <div class='custom_dialog_container'>
+                <div class='custom_dialog_container_content'>
+                    <h3 class='common_heading'>Forgot Password</h3>
+                    <p class='common_txt'>Please contact admin for assistance <span class='d-block'> Email: mealsonwheels@compass-group.co.nz </span></p>
+                </div>
+
+                <div class='popup_form_button_container'>
+                    <a onclick="closeDialog()" class="primary_btn mow_common_btn forgot_password_button">OK</a>
+                </div>
+            </div>
+        </div>
+    </form>
+    </div>
+
+</div> 
+
+<div class="custom_dialog  modal-overlay d-none">
+    <div class='custom_dialog_container'>
+        <div class='custom_dialog_container_content'>
+            <h3 class='common_heading'>Forgot Password</h3>
+            <p class='common_txt'>Please contact admin for assistance <span class='d-block'> someone@example.com </span> </p>
+        </div>
+
+        <div class='popup_form_button_container'>
+            <button type="submit" class="primary_btn common_btn">OK</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        window.onload = function () {
+            const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+            if (!tokenInput || tokenInput.value === '') {
+                console.error('Anti-forgery token missing or empty');
+            }
+        };
+        function openDialog() {
+                const dialog = document.querySelector('.custom_dialog');
+                if (dialog) {
+                    dialog.classList.remove('d-none');
+                }
+            }
+
+            function closeDialog() {
+                const dialog = document.querySelector('.custom_dialog');
+                if (dialog) {
+                    dialog.classList.add('d-none');
+                }
+            }
+        document.addEventListener("DOMContentLoaded", function () {
+            invokeTogglePassword();
+
+            const form = document.querySelector("form");
+            if (form) {
+                form.addEventListener("input", function (event) {
+                    const target = event.target;
+
+                    if (target.tagName === "INPUT" || target.tagName === "TEXTAREA") {
+                        const propertyName = target.getAttribute("name");
+                        const validationSpan = document.querySelector("span[data-valmsg-for='"+propertyName+"']");
+
+                        if (validationSpan) {
+                            if (target.validity.valid) {
+                                validationSpan.textContent = ""; // Clear validation message
+                                validationSpan.classList.remove("field-validation-error"); // Remove error class
+                                validationSpan.classList.add("field-validation-valid"); // Add valid class
+                            } else {
+                                validationSpan.textContent = target.validationMessage; // Set validation message
+                                validationSpan.classList.remove("field-validation-valid"); // Remove valid class
+                                validationSpan.classList.add("field-validation-error"); // Add error class
+                            }
+                        }
+                    }
+                });
+            }
+        });
+        
+        function togglePassword() {
+            const passwordInput = document.getElementById("passwordInput");
+            const eyeIcon = document.getElementById("eyeIcon");
+            const eyeSlashIcon = document.getElementById("eyeSlashIcon");
+
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                eyeIcon.style.display = "inline";
+                eyeSlashIcon.style.display = "none";
+            } else {
+                passwordInput.type = "password";
+                eyeIcon.style.display = "none";
+                eyeSlashIcon.style.display = "inline";
+            }
+        }
+   
+
+        function submitForm(action) {
+            // Add hidden field to identify the action
+            var form = document.getElementById("myForm");
+            var hiddenInput = document.createElement("input");
+            hiddenInput.type = "hidden";
+            hiddenInput.name = "action";
+            hiddenInput.value = action;
+            form.appendChild(hiddenInput);
+            // Submit the form
+            form.submit();
+        }
+
+        function disableButton(isDisabled, action) {
+            document.getElementById("btnLogin").disabled = isDisabled;
+            document.getElementById("btnWinAuthLogin").disabled = isDisabled;
+            document.getElementById("lnkForgotPassword").disabled = isDisabled;
+
+            submitForm(action);
+        }
+    </script>
+}

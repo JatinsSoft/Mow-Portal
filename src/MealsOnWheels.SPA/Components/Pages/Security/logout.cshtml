@@ -1,0 +1,37 @@
+﻿@page "/logout"
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Authentication.OpenIdConnect
+@inject IConfiguration _config
+
+@functions
+{
+    public async Task<IActionResult> OnGet()
+    {      
+        if (HttpContext.User != null)
+        {
+             
+            var isSSOLoginValue = HttpContext.Session.GetString("isSSOLogin");
+
+            bool isSSOLogin = !string.IsNullOrEmpty(isSSOLoginValue) && bool.TryParse(isSSOLoginValue, out var result) && result;
+            if (isSSOLogin)
+            {
+                var tenantId = _config["AzureAd:TenantId"];
+                var redirectUrl = $"{Request.Scheme}://{Request.Host}";
+
+                var microsoftLogout =
+                    $"https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/logout" +
+                    $"?post_logout_redirect_uri={Uri.EscapeDataString(redirectUrl)}";
+                HttpContext.Session.Clear();
+                await HttpContext.SignOutAsync(OpenIdConnectDefaults.AuthenticationScheme);
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                return Redirect(microsoftLogout);
+            }
+                HttpContext.Session.Clear();
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            
+        }
+            return Redirect("/");
+    }
+}

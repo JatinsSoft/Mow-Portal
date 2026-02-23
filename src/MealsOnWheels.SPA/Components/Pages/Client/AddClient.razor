@@ -1,0 +1,2136 @@
+﻿@page "/add-client/{ViewOnly:int?}/{FromDashboard:int?}"
+@using MealsOnWheels.SPA.Components.Pages.Client.BaseClass
+@using MealsOnWheels.SPA.Components.Pages.Client
+@using MealsOnWheels.SPA.Components.Pages.Common
+@namespace MealsOnWheels.SPA.Components.Pages.Client
+@inject IJSRuntime JSRuntime;
+
+@inherits AddClientBase
+@{
+
+    var mException = exceptionsDetailsList?.FirstOrDefault().ExceptionItemDto.Exception;
+}
+<CustomDialog @ref="ConfirmDialogCallLogRef" Message=@ToastMessagesList.DeleteConfirmation.GetDescription() OnClose="@OnConfirmDelete" AlertTitle="Confirmation" OkButtonText="Delete" />
+<CustomDialog @ref="confirmDialogExceptionRef" Message=@ToastMessagesList.DeleteConfirmation.GetDescription() OnClose="@OnConfirmDeleteException" />
+<CustomDialog @ref="confirmDialogMealInfoDialog" Message=@meakInfoAlertMessage OnlyOkayRequired="true" />
+<CustomDialog @ref="confirmDialogExceptionInfoDialog" Message=@exceptionInfoAlertMessage OnlyOkayRequired="true" CustomClass="z-index-100x" />
+<CustomDialog @ref="confirmDialogAddCallLog" Message=@ToastMessagesList.AddCallLogPopupMessage.GetDescription() YesNoCancelType="true" OnClose="@OnConfirmAddCallLogs" AlertTitle="Confirmation" CustomClass="mx-500" />
+<CustomDialog @ref="confirmDialogCancelCallLogs" Message="Are you sure you want to cancel changes?" OnClose="@OnConfirmCancelCallLogs" />
+<CustomDialog @ref="confirmDialogCancelAdditional" Message="Are you sure you want to cancel changes?" OnClose="@OnConfirmCancelAdditionalInfo" />
+<CustomDialog @ref="exceptionOverlapDialog" Message=@overlapMessage OnlyCloseRequired="true" CustomClass="closeDialog" />
+
+<div class="common_body">
+    <div class="common_form_container edit_client_wrapper">
+        <div class="heading_wrapper">
+            <h2 class="common_heading common_heading_with_back">
+                @if (clientViewOnly)
+                {
+                    @: Client Details
+                }
+                else if (SaveEditButton == Operation.Create)
+                {
+                    @: New Client
+                }
+                else
+                {
+                    @: @SaveEditButton Client
+                }
+            </h2>
+            <div class="txt_link_container">
+                <a class='back_link blue_link mb-0' @onclick='GoBack'>
+                    <img src='./images/chevron-left.svg' alt='chevron left' />
+                    @if (!isFromDashboard)
+                    {
+                        @:Back to Home Page
+                    }
+                    else
+                    {
+                        @:Back to Dashboard
+                    }
+                </a>
+                @if (applicationId != 0)
+                {
+                    <p class="common_txt font-weight-bold">@($"{@clientData.FirstName} {@clientData.LastName} ({@clientData.UserId})")</p>
+                }
+            </div>
+
+
+        </div>
+
+        <ul class="nav nav-tabs">
+            <li class="nav-item">
+                <button type="button" class="nav-link @(activeTab == ClientTabs.BasicDetails.GetDescription() ? "show active" : "")"
+                        @onclick='() => SetActiveTab(ClientTabs.BasicDetails.GetDescription())'>
+                    Basic Details
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link @(activeTab == ClientTabs.AdditionalInfo.GetDescription() ? "show active" : "")"
+                        @onclick='() => SetActiveTab(ClientTabs.AdditionalInfo.GetDescription())'>
+                    Additional Info
+                </button>
+            </li>
+            <li class="nav-item">
+                <button type="button" class="nav-link @(activeTab == ClientTabs.MealDetails.GetDescription() ? "show active" : "")"
+                        @onclick='() => SetActiveTab(ClientTabs.MealDetails.GetDescription())'>
+                    Meal Details
+                </button>
+            </li>
+            @if (SaveEditButton != Operation.Create)
+            {
+                <li class="nav-item">
+                    <button type="button" class="nav-link @(activeTab == ClientTabs.MealHistory.GetDescription() ? "show active" : "")"
+                            @onclick='() => SetActiveTab(ClientTabs.MealHistory.GetDescription())'>
+                        Meal History
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link @(activeTab == ClientTabs.Exceptions.GetDescription() ? "show active" : "")"
+                            @onclick='() => SetActiveTab(ClientTabs.Exceptions.GetDescription())'>
+                        Exceptions
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link @(activeTab == ClientTabs.CallLogs.GetDescription() ? "show active" : "")"
+                            @onclick='() => SetActiveTab(ClientTabs.CallLogs.GetDescription())'>
+                        Call Logs
+                    </button>
+                </li>
+            }
+        </ul>
+        <div class="tab-content mt-3">
+            <div class="tab-pane fade @(activeTab == ClientTabs.BasicDetails.GetDescription() ? "show active" : "")">
+                <EditForm Model="@clientData" OnValidSubmit="Save">
+                    <FluentValidationValidator />
+                    <div class="row">
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="MOWID" class="form-label">MOW ID</label>
+                                <InputNumber class="form-control rounded-0" @bind-Value="@clientData!.UserId" placeholder="MOW ID" readonly />
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="Oracle ID" class="form-label">SAP ID </label>
+                                <input type="text" class="form-control" id="Oracle ID" @bind="clientData.OracleId" placeholder='SAP ID' readonly="@clientViewOnly">
+                                <ValidationMessage For="@(() => clientData!.OracleId)" class="errortext" />
+                            </div>
+                        </div>
+
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <div class="form_container radio_form_container">
+                                    <label for="ACC" class="form-label">
+                                        ACC <span class="mandatory_label">*</span>
+                                    </label>
+                                    <div class="common_radio_container d-flex flex-wrap gap-1">
+                                        <div class="form-check d-flex align-items-center gap-1">
+                                            <input class="form-check-input"
+                                                   type="radio"
+                                                   name="accRadio"
+                                                   id="accYes"
+                                                   value="true"
+                                                   @onchange="() => SetAccIdentified(true)"
+                                                   checked="@isAccIdentified"
+                                                   disabled="@clientViewOnly" />
+                                            <label class="form-check-label mb-0 mt-1" for="accYes">Yes</label>
+                                        </div>
+                                        <div class="form-check d-flex align-items-center gap-1">
+                                            <input class="form-check-input"
+                                                   type="radio"
+                                                   name="accRadio"
+                                                   id="accNo"
+                                                   value="false"
+                                                   @onchange="() => SetAccIdentified(false)"
+                                                   checked="@(!isAccIdentified)"
+                                                   disabled="@clientViewOnly" />
+                                            <label class="form-check-label mb-0 mt-1" for="accNo">No</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (isAccIdentified && !clientViewOnly)
+                        {
+                            <div class="col-xl-4 col-md-6 col-12">
+                                <div class="form_label_field_cont">
+                                    <label for="accNumber" class="form-label">ACC Quote Number <span class='mandatory_label'>*</span></label>
+                                    <input type="text" class="form-control" id="accNumber" @bind="clientData.ACCQuotenumber" placeholder='ACC Quote Number' readonly="@clientViewOnly">
+                                    <ValidationMessage For="@(() => clientData!.ACCQuotenumber)" class="errortext" />
+                                </div>
+                            </div>
+                            <div class="col-xl-4 col-md-6 col-12">
+                                <div class="form_label_field_cont">
+                                    <label for="ACCDate" class="form-label">ACC From Date <span class='mandatory_label'>*</span> </label>
+                                    <div class="mb-3">
+                                        <DateInput TValue="DateTime?"
+                                                   @bind-Value="ACCDate" Placeholder="Select Date of ACC" readonly="@clientViewOnly" />
+                                        <ValidationMessage For="@(() => clientData!.ACCDate)" class="errortext" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-4 col-md-6 col-12">
+                                <div class="form_label_field_cont">
+                                    <label for="ACCDate" class="form-label">ACC To Date <span class='mandatory_label'>*</span> </label>
+                                    <div class="mb-3">
+                                        <DateInput TValue="DateTime?"
+                                                   @bind-Value="ACCToDate" Placeholder="Select Date of ACC" readonly="@clientViewOnly" EnableMinMax="true" Min="@ACCDate" />
+                                        <ValidationMessage For="@(() => clientData!.ACCToDate)" class="errortext" />
+                                    </div>
+                                </div>
+                            </div>
+
+                        }
+
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="title" class="form-label">Title <span class='mandatory_label'>*</span></label>
+                                <select class="form-select" id="title" @bind="clientData.Title" aria-label="Select Title" disabled="@clientViewOnly">
+                                    <option value="">Select Title</option>
+                                    <option value="Mr">Mr</option>
+                                    <option value="Mrs">Mrs</option>
+                                    <option value="Miss">Miss</option>
+                                    <option value="Ms">Ms</option>
+                                </select>
+                                <ValidationMessage For="@(() => clientData!.Title)" class="errortext" />
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="FirstName" class="form-label">First Name <span class='mandatory_label'>*</span></label>
+                                <input type="text" class="form-control" id="FirstName" @bind="clientData.FirstName" placeholder='First Name' readonly="@clientViewOnly">
+                                <ValidationMessage For="@(() => clientData!.FirstName)" class="errortext" />
+                            </div>
+
+
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="LastName" class="form-label">Last Name <span class='mandatory_label'>*</span></label>
+                                <input type="text" class="form-control" id="LastName" @bind="clientData.LastName" placeholder='Last Name' readonly="@clientViewOnly">
+                                <ValidationMessage For="@(() => clientData!.LastName)" class="errortext" />
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="Addresslineone" class="form-label">Address Line 1 <span class='mandatory_label'>*</span></label>
+                                <textarea rows="5" cols="50" class="form-control" id='Addresslineone' @bind="clientData.Address1" placeholder="Address Line 1" readonly="@clientViewOnly"></textarea>
+                                <ValidationMessage For="@(() => clientData!.Address1)" class="errortext" />
+
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="Addresslinetwo" class="form-label">Address Line 2 </label>
+                                <textarea rows="5" cols="50" class="form-control" id='Addresslinetwo' @bind="clientData.Address2" placeholder="Address Line 2" readonly="@clientViewOnly"></textarea>
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="row">
+                                <div class="col-xl-12 col-md-12 col-12">
+                                    <div class="form_label_field_cont">
+                                        <label for="Suburb" class="form-label">Suburb <span class='mandatory_label'>*</span></label>
+                                        <input type="text" class="form-control" id="Suburb" @bind="clientData.Suburb" placeholder='Suburb' readonly="@clientViewOnly">
+                                        <ValidationMessage For="@(() => clientData!.Suburb)" class="errortext" />
+
+                                    </div>
+                                </div>
+
+                                <div class="col-xl-12 col-md-12 col-12">
+                                    <div class="form_label_field_cont">
+                                        <label for="EmailID" class="form-label">Client Email Address </label>
+                                        <input type="text" class="form-control" id="EmailID" @bind="clientData.EmailId" placeholder='Client Email Address' readonly="@clientViewOnly">
+                                        <ValidationMessage For="@(() => clientData!.EmailId)" class="errortext" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="City" class="form-label">City <span class='mandatory_label'>*</span></label>
+                                <select class="form-select" aria-label="Default select example" @onchange="OnChangedCity" placeholder="Select City Name" disabled="@clientViewOnly">
+                                    <option selected>Select City </option>
+                                    @foreach (var user in cityList)
+                                    {
+                                        if (clientData.MowCityId == user.Id)
+                                        {
+                                            <option value="@user.Id" selected="@user.Id">@user.Name</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@user.Id">@user.Name</option>
+                                        }
+                                    }
+                                </select>
+                                <ValidationMessage For="@(() => clientData!.MowCityId)" class="errortext" />
+
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="Zipcode" class="form-label">Zipcode <span class='mandatory_label'>*</span></label>
+                                <input type="text" class="form-control" id="Zipcode" @bind="clientData.Zipcode" placeholder='Zipcode' readonly="@clientViewOnly">
+                                <ValidationMessage For="@(() => clientData!.Zipcode)" class="errortext" />
+                            </div>
+                        </div>
+
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="Phone Number" class="form-label">Phone Number </label>
+                                <input type="text" class="form-control" id="Phone Number" @bind="clientData.PhoneNumber" placeholder='Phone Number' readonly="@clientViewOnly">
+                                <ValidationMessage For="@(() => clientData!.PhoneNumber)" class="errortext" />
+
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="EmergencyNumber" class="form-label">Emergency Contact Name </label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="EmergencyNumber"
+                                       @bind="clientData.EmergencyName"
+                                       placeholder="Emergency Contact Name"
+                                       readonly="@clientViewOnly" />
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="EmergencyRelationship" class="form-label">Emergency Contact Relationship  </label>
+                                <select class="form-select"
+                                        aria-label="Default select example"
+                                        @onchange="OnChangedEmergencyRelationship"
+                                        disabled="@clientViewOnly">
+                                    <option value="">Select Emergency Contact Relationship</option>
+                                    @foreach (var item in emergencyContactRelationshipList)
+                                    {
+                                        <option value="@item.Id" selected="@(clientData.EmergencyContactRelationship == item.RelationshipName)">
+                                            @item.RelationshipName
+                                        </option>
+                                    }
+                                </select>
+
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="EmergencyNumber" class="form-label">Emergency Contact Number </label>
+                                <input type="text"
+                                       class="form-control"
+                                       id="EmergencyNumber"
+                                       @bind="clientData.EmergencyNumber"
+                                       placeholder="Emergency Contact Number"
+                                       readonly="@clientViewOnly" />
+                            </div>
+                        </div>
+
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="District" class="form-label">District<span class='mandatory_label'>*</span></label>
+                                <select class="form-select" @onchange="OnChangedDhb" disabled="@clientViewOnly">
+                                    <option value="">Select District</option>
+                                    @foreach (var dhb in dhbList)
+                                    {
+                                        <option value="@dhb.Id" selected="@(clientData.MowDhbId == dhb.Id)">
+                                            @dhb.DhbName
+                                        </option>
+                                    }
+                                </select>
+                                <ValidationMessage For="@(() => clientData!.MowDhbId)" class="errortext" />
+                            </div>
+                        </div>
+
+
+
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont ">
+                                <label for="Kitchen" class="form-label">Kitchen <span class='mandatory_label'>*</span></label>
+                                <select class="form-select" @onchange="OnChangedKitchen" disabled="@clientViewOnly">
+                                    <option value="">Select Kitchen</option>
+                                    @foreach (var kitchen in itemKitchen)
+                                    {
+                                        <option value="@kitchen.Id" selected="@(clientData.MowKitchenId == kitchen.Id)">
+                                            @kitchen.KitName
+                                        </option>
+                                    }
+                                </select>
+                                <ValidationMessage For="@(() => clientData!.MowKitchenId)" class="errortext" />
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">&nbsp;</div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="Route" class="form-label">Route <span class='mandatory_label'>*</span></label>
+                                <select class="form-select" @onchange="OnChangedRoute" disabled="@clientViewOnly">
+                                    <option value="">Select Route</option>
+                                    @foreach (var user in filteredRouteList)
+                                    {
+                                        <option value="@user.Id" selected="@(clientData.MowRoutesId == user.Id)">
+                                            @user.RouteName
+                                        </option>
+                                    }
+                                </select>
+                                <ValidationMessage For="@(() => clientData.MowRoutesId)" class="errortext" />
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="SequenceNumber" class="form-label">Sequence Number <span class='mandatory_label'>*</span></label>
+                                <input type="text" class="form-control" id="SequenceNumber" @bind="clientData.SequenceNoText" placeholder='Sequence Number' readonly="@clientViewOnly" />
+                                <ValidationMessage For="@(() => clientData!.SequenceNoText)" class="errortext" />
+                            </div>
+                        </div>
+
+                        <div class="col-xl-4 col-md-6 col-12">
+                            @if (clientData.MowRoutesId > 0 && clientData.MowKitchenId > 0 && !clientViewOnly)
+                            {
+                                <button type="button" class="secondary_btn common_btn view_sequence_btn" @onclick="OnViewSequenceNumberClick">
+                                    View Sequence Number
+                                </button>
+                            }
+                            <!-- Error Popup -->
+                            @if (showErrorPopup)
+                            {
+                                <div class="custom_dialog  modal-overlay view_sequence_popop">
+                                    <div class='custom_dialog_container'>
+                                        <div class='custom_dialog_container_content'>
+                                            <h3 class='common_heading'>Confirmation</h3>
+                                            <p class='common_txt'>Are you sure you want to cancel changes ? NOTE: ( Please ignore this confirmation except when you are leaving this entire page. Kindly Click 'Yes' and Proceed )</p>
+                                        </div>
+                                        <div class='popup_form_button_container'>
+                                            <button type="button" class="primary_btn common_btn" @onclick="ClosePopups">Yes</button>
+                                            <button type="button" class="secondary_btn common_btn" @onclick="ClosePopups">No</button>
+                                            <button type="button" class="secondary_btn common_btn" @onclick="ClosePopups">Cancel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+
+                            <!-- Sequence Popup -->
+                            @if (showSequencePopup)
+                            {
+
+                                <div class="custom_dialog  modal-overlay client_sequence_popup">
+                                    <div class='custom_dialog_container mx-75'>
+                                        <div class='custom_dialog_container_content'>
+                                            <h3 class='common_heading'>Clients Sequence List</h3>
+                                            <table class="table table-bordered common_table">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">Client ID</th>
+                                                        <th scope="col">Full Name</th>
+                                                        <th scope="col">Address1</th>
+                                                        <th scope="col">Suburb</th>
+                                                        <th scope="col" class='table_header_icon_container'>
+                                                            Sequence No
+                                                            <div class='table_header_icon'>
+                                                                <img src='./images/caret-up-solid.svg' alt='caret up'
+                                                                     class="@(isAscending && _currentSortColumn == "SequenceNo" ? "active" : "")"
+                                                                     @onclick='() => Sorting("SequenceNo", true)' />
+                                                                <img src='./images/caret-down-solid.svg' alt='caret down'
+                                                                     class="@(!isAscending && _currentSortColumn == "SequenceNo" ? "active" : "")"
+                                                                     @onclick='() => Sorting("SequenceNo", false)' />
+                                                            </div>
+                                                        </th>
+
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+
+                                                    @foreach (var client in filteredClientSequenceDataList)
+                                                    {
+                                                        <tr>
+                                                            <td data-label="Client ID">@client.UserId</td>
+                                                            <td data-label="Full Name">@client.FirstName</td>
+                                                            <td data-label="Address1">@client.Address1</td>
+                                                            <td data-label="Suburb">@client.Suburb</td>
+                                                            <td data-label="Sequence No">@client.SequenceNo</td>
+                                                        </tr>
+                                                    }
+
+                                                </tbody>
+                                            </table>
+                                            <button class="secondary_btn mow_common_btn w-100" @onclick=SelectedPage>
+                                            </button>
+                                        </div>
+                                        <div class='popup_form_button_container mt-3'>
+                                            <button type="button" class="primary_btn common_btn" @onclick="ClosePopups">Close</button>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+
+
+
+                        <div class="col-12">
+                            <div class="form_label_field_cont">
+                                <label for="DeliveryInstruction" class="form-label">Delivery Instruction <span class='mandatory_label'>*</span></label>
+                                <textarea rows="4" cols="50" class="form-control" id="DeliveryInstruction" @bind="clientData.DeliveryInstruction" placeholder='Delivery Instruction' readonly="@clientViewOnly"></textarea>
+                                <ValidationMessage For="@(() => clientData!.DeliveryInstruction)" class="errortext" />
+                            </div>
+                        </div>
+
+                    </div>
+                    @if (activeTab == ClientTabs.BasicDetails.GetDescription() || activeTab == ClientTabs.AdditionalInfo.GetDescription() || activeTab == ClientTabs.MealDetails.GetDescription())
+                    {
+
+                        @if (!clientViewOnly)
+                        {
+                            <div class='form_button_container'>
+                                <button type="button" class="secondary_btn common_btn" @onclick="ShowCancelChangesConfirmation">Cancel Changes</button>
+
+
+                                <button type="submit" class="primary_btn common_btn">
+                                    Next
+                                </button>
+
+
+                            </div>
+                        }
+
+                    }
+                </EditForm>
+            </div>
+
+            <div class="tab-pane fade @(activeTab == ClientTabs.AdditionalInfo.GetDescription() ? "show active" : "")">
+
+                <EditForm Model="@clientData" OnValidSubmit="Save">
+                    <DataAnnotationsValidator />
+                    <div class="row">
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <div class="form_container radio_form_container">
+                                    <label for="Gender" class="form-label">Gender </label>
+                                    <div class="common_radio_container  d-flex flex-wrap gap-1">
+                                        <div class="form-check d-flex align-items-center gap-1">
+                                            <input class="form-check-input" type="radio" name="gender" id="genderMale" value="Male" @onchange="(e) => clientData.Gender = e.Value?.ToString()" checked="@(clientData.Gender == "Male")" disabled="@clientViewOnly">
+                                            <label class="form-check-label mb-0 mt-1" for="genderMale">
+                                                Male
+                                            </label>
+                                        </div>
+                                        <div class="form-check d-flex align-items-center gap-1">
+                                            <input class="form-check-input" type="radio" name="gender" id="genderFemale" value="Female" @onchange="(e) => clientData.Gender = e.Value?.ToString()" checked="@(clientData.Gender == "Female")" disabled="@clientViewOnly">
+                                            <label class="form-check-label mb-0 mt-1" for="genderFemale">
+                                                Female
+                                            </label>
+                                        </div>
+                                        <div class="form-check d-flex align-items-center gap-1">
+                                            <input class="form-check-input" type="radio" name="gender" id="genderOther" value="Other" @onchange="(e) => clientData.Gender = e.Value?.ToString()" checked="@(clientData.Gender == "Other")" disabled="@clientViewOnly">
+                                            <label class="form-check-label mb-0 mt-1" for="genderOther">
+                                                Other
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="Dateofbirth" class="form-label">Date of Birth </label>
+                                <div class="mb-3">
+                                    <DateInput TValue="DateTime?" EnableMinMax="true" Max="@DateTime.Today"
+                                               @bind-Value="DateOfBirth" Placeholder="Select Date of Birth" readonly="@clientViewOnly" />
+                                </div>
+                            </div>
+                        </div>
+                        @if (isAccIdentified && clientViewOnly)
+                        {
+                            <div class="col-xl-4 col-md-6 col-12">
+                                <div class="form_label_field_cont">
+                                    <label for="accNumber" class="form-label">ACC Quote Number <span class='mandatory_label'>*</span></label>
+                                    <input type="text" class="form-control" id="accNumber" @bind="clientData.ACCQuotenumber" placeholder='ACC Quote Number' readonly="@clientViewOnly">
+                                    <ValidationMessage For="@(() => clientData!.ACCQuotenumber)" class="errortext" />
+                                </div>
+                            </div>
+                            <div class="col-xl-4 col-md-6 col-12">
+                                <div class="form_label_field_cont">
+                                    <label for="ACCDate" class="form-label">ACC From Date <span class='mandatory_label'>*</span> </label>
+                                    <div class="mb-3">
+                                        <DateInput TValue="DateTime?"
+                                                   @bind-Value="ACCDate" Placeholder="Select Date of ACC" readonly="@clientViewOnly" />
+                                        <ValidationMessage For="@(() => clientData!.ACCDate)" class="errortext" />
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xl-4 col-md-6 col-12">
+                                <div class="form_label_field_cont">
+                                    <label for="ACCDate" class="form-label">ACC To Date <span class='mandatory_label'>*</span> </label>
+                                    <div class="mb-3">
+                                        <DateInput TValue="DateTime?"
+                                                   @bind-Value="ACCToDate" Placeholder="Select Date of ACC" readonly="@clientViewOnly" EnableMinMax="true" Min="@ACCDate" />
+                                        <ValidationMessage For="@(() => clientData!.ACCToDate)" class="errortext" />
+
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="Ethnicity" class="form-label">Ethnicity <span class='mandatory_label'></span></label>
+                                <select class="form-select" aria-label="Default select example" @onchange="OnChangedEthnicity" placeholder="Select Ethnicity" disabled="@clientViewOnly">
+                                    <option selected>Select Ethnicity </option>
+                                    @foreach (var user in ethnicityList)
+                                    {
+                                        if (clientData.MowEthnicityId == user.Id)
+                                        {
+                                            <option value="@user.Id" selected="@user.Id">@user.Name</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@user.Id">@user.Name</option>
+                                        }
+                                    }
+                                </select>
+
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="NHINumber" class="form-label">NHI Number </label>
+                                <input type="text" class="form-control" id="NHI Number" @bind="clientData.NhiNo" placeholder='NHI Number' readonly="@clientViewOnly">
+
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="ReferrerID" class="form-label">Referrer ID  <span class='mandatory_label'>*</span></label>
+                                <select class="form-select"
+                                        aria-label="Default select example"
+                                        @onchange="OnChangedReferralId"
+                                        disabled="@clientViewOnly">
+                                    <option value="">Select Referrer ID</option>
+                                    @foreach (var user in referralIDList)
+                                    {
+                                        <option value="@user.Id" selected="@(clientData.MowRefferalId == user.Id)">
+                                            @user.ReferrerName
+                                        </option>
+                                    }
+                                </select>
+                                <ValidationMessage For="@(() => clientData!.MowRefferalId)" class="errortext" />
+                            </div>
+                        </div>
+
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="ReferralDate" class="form-label">
+                                    Referral Date <span class='mandatory_label'>*</span>
+                                </label>
+                                <div class="mb-3">
+                                    <DateInput TValue="DateTime?"
+                                               @bind-Value="ReferralDate"
+                                               Placeholder="Referral Date"
+                                               EnableMinMax="true" Max="@DateTime.Today"
+                                               readonly="@clientViewOnly" />
+                                    <ValidationMessage For="@(() => clientData!.ReferralDate)" class="errortext" />
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="AccountEmail" class="form-label">Account Email</label>
+                                <input type="text" class="form-control" id="AccountEmail" @bind="clientData.AccountEmail" placeholder='Enter Account Email' readonly="@clientViewOnly">
+                                <ValidationMessage For="@(() => clientData!.AccountEmail)" class="errortext" />
+
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="AccountContact" class="form-label">Account Contact</label>
+                                <input type="text" class="form-control" id="AccountContact" @bind="clientData.AccountContact" placeholder='Enter Account Contact' readonly="@clientViewOnly">
+                                <ValidationMessage For="@(() => clientData!.AccountContact)" class="errortext" />
+
+                            </div>
+                        </div>
+                        <div class="col-xl-4 col-md-6 col-12">
+                            <div class="form_label_field_cont">
+                                <label for="AccountAddress" class="form-label">Account Address</label>
+                                <input type="text" class="form-control" id="AccountAddress" @bind="clientData.AccountAddress" placeholder='Enter Account Address' readonly="@clientViewOnly">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form_label_field_cont">
+                                <label for="HearingDetails" class="form-label">Hearing Details</label>
+                                <input type="text" class="form-control" id="HearingDetails" @bind="clientData.HearingDetails" placeholder='Enter Hearing Details' readonly="@clientViewOnly">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form_label_field_cont">
+                                <label for="Sight Details" class="form-label">Sight Details</label>
+                                <input type="text" class="form-control" id="SightDetails" @bind="clientData.SightDetails" placeholder='Enter Sight Details' readonly="@clientViewOnly">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form_label_field_cont">
+                                <label for="MobilityDetails" class="form-label">Mobility Details</label>
+                                <input type="text" class="form-control" id="MobilityDetails" @bind="clientData.MobilityDetails" placeholder='Mobility Details' readonly="@clientViewOnly">
+                            </div>
+                        </div>
+                    </div>
+                    @if (activeTab == ClientTabs.BasicDetails.GetDescription() || activeTab == ClientTabs.AdditionalInfo.GetDescription() || activeTab == ClientTabs.MealDetails.GetDescription())
+                    {
+                        @if (!clientViewOnly)
+                        {
+                            <div class='form_button_container'>
+                                <button type="button" class="secondary_btn common_btn" @onclick="GoPreviousTab">Previous</button>
+                                <button type="submit" class="primary_btn common_btn">Save Changes</button>
+                            </div>
+
+                        }
+                    }
+                </EditForm>
+            </div>
+
+            <div class="tab-pane fade @(activeTab == ClientTabs.MealDetails.GetDescription() ? "show active" : "")">
+
+                <div class="common_form_card mb_16">
+
+                    @foreach (var user in mealDetailsList)
+                    {
+                        @if (user.SubscriptionItemDto!.MealCategory == "MN")
+                        {
+                            <label for="MainMealSelection" class="form-label form-label-with-border">@user.Title <span class='mandatory_label'>*</span></label>
+                        }
+                        else
+                        {
+                            <label for="MainMealSelection" class="form-label form-label-with-border">@user.Title</label>
+
+                        }
+                        <div class="row">
+                            <div class="col-xl-6" disabled="@clientViewOnly">
+                                <div class="form_label_field_cont" disabled="@clientViewOnly">
+                                    @if (user.SubscriptionItemDto!.MealCategory == "MN")
+                                    {
+                                        <label for="MealType" class="form-label">Meal Type <span class='mandatory_label'>*</span></label>
+                                    }
+                                    else
+                                    {
+                                        <label for="MealType" class="form-label">Meal Type</label>
+                                    }
+
+
+                                    <select class="form-select" aria-label="Default select example" @onchange="(e => OnChangedMealType(e, user.CardId))" disabled="@clientViewOnly">
+                                        <option selected value="">Select Meal Type</option>
+                                        @foreach (var data in mealTypesList.Where(m => m.MealCategory == user!.SubscriptionItemDto!.MealCategory && m.Status == StatusType.ActiveStatus.GetDescription() || m.MealName == "None"))
+                                        {
+                                            if (data.MealId == user.SubscriptionItemDto!.MealTypeId)
+                                            {
+                                                <option value="@data.Id" selected>@data.MealName</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@data.Id">@data.MealName</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            @if (user.IsSpecial)
+                            {
+                                <div class="col-xl-6">
+                                    <div class="form_label_field_cont" disabled="@clientViewOnly">
+
+                                        <label for="SelectMealInstruction" class="form-label">Select Meal Instruction</label>
+                                        <div class="common_multiselect" disabled="@clientViewOnly">
+                                            @if (!clientViewOnly)
+                                            {
+                                                <MultiSelect Items="user.SpecialInsListData"
+                                                             SelectedItems="user.SelectedSpecialInsListData"
+                                                             SelectedItemsChanged="e => OnSelectedMultiCheckDropdown(e, user.CardId)"
+                                                             GetItemText="item => item.Name"
+                                                             ItemId="item.Id"
+                                                             DropdownPlaceholder="Select Special Instruction(s)" />
+                                            }
+                                            else
+                                            {
+                                                <div class="readonly_multiselect_display">
+                                                    @if (user.SpecialInsListData.Count > 0)
+                                                    {
+                                                        <span class="readonly_item">@string.Join(", ", user.SelectedSpecialInsListData.Select(p => p.Name))</span>
+                                                    }
+                                                </div>
+                                            }
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                            }
+                            @if (user.SelectedSpecialInsListData.Any(item => item.Id == 0))
+                            {
+                                // Code to execute if the list contains an item with the specified Id
+                                <div class="col-xl-12">
+                                    <div class="form_label_field_cont">
+                                        <label for="OtherMealinstruction" class="form-label">Other Meal Instruction <span class='mandatory_label'>*</span></label>
+                                        <textarea rows="4" cols="50" class="form-control" @bind="user.SubscriptionItemDto.Details" id='OtherMealinstruction' placeholder="Other Meal Instruction" readonly="@clientViewOnly"></textarea>
+                                    </div>
+                                </div>
+                            }
+
+
+
+
+                            <div class="col-xl-12">
+                                <div class="common_switch_container mb_16">
+                                    <div class="form-check form-switch">
+                                        <label class="form-check-label mb-0" for="flexSwitchCheckDefault">Same quality for all the days</label>
+                                        <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault" checked="@user.IsAllDayValueSame" @onchange="(e => ToggleActive(e, user.CardId))" disabled="@clientViewOnly">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-12">
+                                <div class='weekdays_container'>
+                                    <div class="form_label_field_cont">
+                                        <label for="Monday" class="form-label">Monday</label>
+                                        <InputNumber type="number"
+                                                     class="form-control"
+                                                     id="Monday"
+                                                     placeholder="Monday"
+                                                     @bind-Value="user.SubscriptionItemDto!.Monday"
+                                                     readonly="@clientViewOnly"
+                                                     min="0" maxlength="4"
+                                                     @oninput="e => OnInputNumberChangedMonday(e, user.CardId)" />
+                                    </div>
+                                    <div class="form_label_field_cont">
+                                        <label for="Tuesday" class="form-label">Tuesday</label>
+                                        <InputNumber type="number" class="form-control" id="Tuesday" placeholder='Tuesday' @bind-Value="@user.SubscriptionItemDto!.Tuesday" readonly="@clientViewOnly" min="0"
+                                                     maxlength="4" @oninput="e => OnInputNumberChangedTuesday(e, user.CardId)" />
+                                    </div>
+                                    <div class="form_label_field_cont">
+                                        <label for="Wednesday" class="form-label">Wednesday</label>
+                                        <InputNumber type="number" class="form-control" id="Wednesday" placeholder='Wednesday' @bind-Value="@user.SubscriptionItemDto!.Wednesday" readonly="@clientViewOnly" min="0" @oninput="e => OnInputNumberChangedWednesday(e, user.CardId)" maxlength="4" />
+                                    </div>
+                                    <div class="form_label_field_cont">
+                                        <label for="Thursday" class="form-label">Thursday</label>
+                                        <InputNumber type="number" class="form-control" id="Thursday" placeholder='Thursday' @bind-Value="@user.SubscriptionItemDto!.Thursday" readonly="@clientViewOnly" min="0" @oninput="e => OnInputNumberChangedThursday(e, user.CardId)" maxlength="4" />
+                                    </div>
+                                    <div class="form_label_field_cont">
+                                        <label for="Friday" class="form-label">Friday</label>
+                                        <InputNumber type="number" class="form-control" id="Friday" placeholder='Friday' @bind-Value="@user.SubscriptionItemDto!.Friday" readonly="@clientViewOnly" min="0" @oninput="e => OnInputNumberChangedFriday(e, user.CardId)" maxlength="4" />
+                                    </div>
+                                    <div class="form_label_field_cont">
+                                        <label for="Saturday" class="form-label">Saturday</label>
+                                        <InputNumber type="number" class="form-control" id="Saturday" placeholder='Saturday' @bind-Value="@user.SubscriptionItemDto!.Saturday" readonly min="0" />
+                                    </div>
+                                    <div class="form_label_field_cont">
+                                        <label for="Sunday" class="form-label">Sunday</label>
+                                        <InputNumber type="number" class="form-control" id="Sunday" placeholder='Sunday' @bind-Value="@user.SubscriptionItemDto!.Sunday" readonly min="0" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    }
+
+                    <div class="row">
+
+                        <div class="col-md-6 col-12" disabled="@mealStartDateAvailable">
+                            <label for="inputState" class="form-label">Start Date</label>
+                            <InputDate @bind-Value="@mealDetailsStartDate"
+                                       class="form-control"
+                                       min="@GetNextAllowedDate().ToString("yyyy-MM-dd")"
+                                       readonly="@viewCallLogOnly"
+                                       disabled="@mealStartDateAvailable" />
+                        </div>
+
+                        @if (SaveEditButton != Operation.Create)
+                        {
+                            <div class="col-md-6 col-12">
+                                <div class="form_label_field_cont">
+                                    <div class="form_container radio_form_container">
+                                        <label for="mealDetailsStatus" class="form-label">Status <span class="mandatory_label">*</span></label>
+                                        <div class="common_radio_container d-flex flex-wrap gap-1" readonly="@clientViewOnly">
+                                            <div class="form-check d-flex align-items-center gap-1" @onclick="enableStartDate">
+                                                <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault1"
+                                                       value="Active" @onchange="(e) => mealDetailsActiveOrExitStatus = e.Value?.ToString() ?? string.Empty"
+                                                       checked="@(mealDetailsActiveOrExitStatus == "Active")" disabled="@clientViewOnly">
+                                                <label class="form-check-label mb-0 mt-1" for="flexRadioDefault1">
+                                                    Active
+                                                </label>
+                                            </div>
+                                            <div class="form-check d-flex align-items-center gap-1">
+                                                <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault2"
+                                                       value="Exit" @onchange="(e) => mealDetailsActiveOrExitStatus = e.Value?.ToString() ?? string.Empty"
+                                                       checked="@(mealDetailsActiveOrExitStatus == "Exit")" disabled="@clientViewOnly">
+                                                <label class="form-check-label mb-0 mt-1" for="flexRadioDefault2">
+                                                    Exit
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        @if (mealDetailsActiveOrExitStatus == "Exit")
+                        {
+                            <div class="col-xl-4 col-md-4 col-12">
+                                <div class="form_label_field_cont">
+                                    <label for="Suburb" class="form-label">End Date </label>
+                                    <InputDate @bind-Value="@mealEndDate"
+                                               class="form-control"
+                                               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                               readonly="@viewCallLogOnly"
+                                               Placeholder="Select Exit Date"
+                                               disabled="@clientExited" />
+                                </div>
+                            </div>
+                            <div class="col-xl-4 col-md-4 col-12">
+                                <div class="form_label_field_cont">
+
+                                    <label for="City" class="form-label">Exit Reason <span class='mandatory_label'>*</span></label>
+                                    <select class="form-select" aria-label="Default select example" @onchange="(e => OnChangedExitReasong(e))" disabled="@clientExited">
+                                        <option selected value="">Select Exit Reason</option>
+                                        @foreach (var exitReason in exitReasonsDataList)
+                                        {
+                                            if (exitReason.ExitReasonId == exitReasonSelectedId)
+                                            {
+                                                <option value="@exitReason.Id" selected>@exitReason.ExitReason</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@exitReason.Id">@exitReason.ExitReason</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+
+                @if (SaveEditButton != Operation.View)
+                {
+                    <div class='form_button_container'>
+                        @if (activeTab == ClientTabs.MealDetails.GetDescription() && SaveEditButton == Operation.Edit)
+                        {
+                            <button type="button" class="secondary_btn common_btn" @onclick="GetMealInfo">Preview</button>
+
+
+                        }
+                        else
+                        {
+                            <button type="button" class="secondary_btn common_btn" @onclick='GoBack'>Cancel Changes</button>
+                        }
+                        <button type="submit" class="primary_btn common_btn" @onclick='Save'>Save Changes</button>
+                    </div>
+                }
+                else
+                {
+                    <div class='form_button_container'>
+                        <button type="button" class="secondary_btn common_btn" @onclick="GetMealInfo">Preview</button>
+
+                    </div>
+                }
+
+            </div>
+
+
+            @if (SaveEditButton != Operation.Create)
+            {
+                <div class="tab-pane fade @(activeTab == ClientTabs.MealHistory.GetDescription() ? "show active" : "")">
+                    <div class="row">
+                        <div class="col-xl-4 col-md-4 col-12">
+                            <div class="common_switch_container">
+                                <div class="form-check form-switch">
+                                    <label class="form-check-label mb-0" for="flexSwitchCheckDefault">
+                                        Show only order with feedback
+                                    </label>
+                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault" checked="@showMealHistoryWithFeedBack" @onchange="ToggleMealHistoryActive">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-8">
+                            <div class='right_links_container'>
+                                <a class='back_link blue_link' @onclick="()=>ShowAllMealHistoryData()">
+                                    Show All
+                                </a>
+                                <a @onclick="()=>CustomDateRangeClicked()" class='back_link blue_link line_between'>
+                                    <img src='./images/calender-icon.svg' alt='Calender icon' />
+                                    Custom Date Range
+                                </a>
+
+                                <div class="custom_dialog  modal-overlay @mealHistoryDateSelectorPopupShowHide">
+                                    <div class='custom_dialog_container'>
+                                        <div class='custom_dialog_container_content'>
+                                            <h3 class='common_heading'>Select Custom Date</h3>
+                                            <p class='common_txt'>Please select same "From Date" & "Till Date" for single date</p>
+                                        </div>
+                                        <div class='call_log_textfields mt-3'>
+                                            <div class="form_label_field_cont">
+                                                <label for="Dateofbirth" class="form-label">From Date </label>
+                                                <div class="mb-3">
+                                                    <DateInput TValue="DateOnly" @bind-Value="@formDateMealHistory" Placeholder="Select Date of Birth" />
+                                                </div>
+                                            </div>
+
+                                            <div class="form_label_field_cont">
+                                                <label for="Dateofbirth" class="form-label">Till Date </label>
+                                                <div class="mb-3">
+                                                    <DateInput TValue="DateOnly" @bind-Value="@tillDateMealHistory" Placeholder="Select Date of Birth" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class='popup_form_button_container'>
+                                            <button type="button" class="primary_btn common_btn" @onclick="GetMealHistoryDateWise">Apply</button>
+
+                                            <button type="button" class="secondary_btn common_btn" @onclick="CustomDateRangeClicked">Cancel</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    @if (totalRecordCount > 0)
+                    {
+                        <table class="table table-bordered common_table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Serving Date</th>
+                                    <th scope="col">Main Meal Type</th>
+
+                                    <th scope="col">Dessert Type</th>
+                                    <th scope="col">Frozen Type</th>
+                                    <th scope="col">Frozen Dessert Type</th>
+                                    <th scope="col" class='w-140'>Feedback</th>
+                                    <th scope="col" class='w-140'>Credit Meal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var meal in mealHistoryList)
+                                {
+                                    <tr>
+                                        <td data-label="Serving Date">
+                                            @FormatOrderDate(meal.OrderDate)
+                                        </td>
+                                        @if (meal.MN_Qty != null && meal.MN_Qty > 0)
+                                        {
+                                            <td data-label="Main Meal Type" class="form-label">@meal.MN_Qty x @meal.MN_MealName</td>
+                                        }
+                                        else
+                                        {
+                                            <td data-label="Main Meal Type" class="form-label"></td>
+                                        }
+                                        @if (meal.DS_Qty != null && meal.DS_Qty > 0)
+                                        {
+                                            <td data-label="Dessert Type" class="form-label">@meal.DS_Qty x @meal.DS_MealName</td>
+                                        }
+                                        else
+                                        {
+                                            <td data-label="Dessert Type" class="form-label"></td>
+                                        }
+                                        @if (meal.FMN_Qty != null && meal.FMN_Qty > 0)
+                                        {
+                                            <td data-label="Frozen Type" class="form-label">@meal.FMN_Qty x @meal.FMN_MealName</td>
+                                        }
+                                        else
+                                        {
+                                            <td data-label="Frozen Type" class="form-label"></td>
+                                        }
+                                        @if (meal.FDS_Qty != null && meal.FDS_Qty > 0)
+                                        {
+                                            <td data-label="Frozen Dessert Type" class="form-label">@meal.FDS_Qty x @meal.FDS_MealName</td>
+                                        }
+                                        else
+                                        {
+                                            <td data-label="Frozen Dessert Type" class="form-label"></td>
+                                        }
+
+                                        <td data-label="Feedback">
+                                            <NavLink @onclick="()=>ChangeFeedbackDivValues(meal.OrderId!)" class='back_link blue_link'>
+                                                <img src='./images/new-plus-solid.svg' alt='plus-circle' class="plus_circle_img" />
+                                                @if (meal.IsFeedBackOpened)
+                                                {
+                                                    <span>Hide Feedback</span>
+                                                }
+                                                else if (!string.IsNullOrEmpty(meal.FeedbackType))
+                                                {
+                                                    <span>View Feedback</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>Add Feedback</span>
+                                                }
+
+                                            </NavLink>
+                                        </td>
+                                        <td data-label="Credit Meal">
+                                            <NavLink @onclick="()=>ChangeCreditMealDivValues(meal.OrderId!)" class='back_link blue_link'>
+                                                <img src='./images/new-plus-solid.svg' alt='plus-circle' class="plus_circle_img" />
+                                                @if (meal.IsCreditMealOpened)
+                                                {
+                                                    <span>Hide Credit Meal</span>
+                                                }
+                                                else if (!string.IsNullOrEmpty(meal.CreditMealRemarkDetails))
+                                                {
+                                                    <span class="View_Credit_Meal_link">View Credit Meal</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>Credit Meal</span>
+                                                }
+
+                                            </NavLink>
+                                        </td>
+                                    </tr>
+                                    @if (meal.IsFeedBackOpened)
+                                    {
+                                        @if (string.IsNullOrEmpty(meal.FeedbackType) || meal.IsEditModeActive)
+                                        {
+                                            <tr>
+                                                <td colspan="6">
+                                                    <div class="common_form_card mb_16 for_border_dark">
+                                                        <div class="form_label_field_cont">
+                                                            <label for="addfeedback" class="form-label">Feedback <span class='mandatory_label'>*</span></label>
+                                                            <InputText type="text" class="form-control" id="WriteFeedback" placeholder='Write Feedback' @bind-Value="meal.FeedbackDetails" />
+                                                        </div>
+                                                        <div class="form_label_field_cont">
+                                                            <label for="typefeedback" class="form-label">Type of Feedback <span class='mandatory_label'>*</span></label>
+                                                            <div class="buttons_list feedback_btn_list">
+                                                                @foreach (var button in feedBackButtonList)
+                                                                {
+                                                                    <button type="button" class="secondary_btn common_btn @(meal.SelectedFeedBackTypeValue == button.LabelValue ? "selected" : "")" @onclick=" () => SetFeedBackTypeValue(button.LabelValue, meal.OrderId)">
+                                                                        @button.LabelText
+                                                                    </button>
+                                                                }
+                                                                @if (meal.SelectedFeedBackTypeValue == "0")
+                                                                {
+                                                                    <InputText type="text" class="form-control" id="addfeedback" placeholder='Custom Type' @bind-Value="@meal.CustomType" />
+                                                                }
+                                                            </div>
+
+                                                        </div>
+                                                        <div class="table_inside_btns">
+                                                            <button type="button" class="secondary_btn common_btn" @onclick="()=>ChangeFeedbackDivValues(meal.OrderId!)">Cancel</button>
+                                                            <button type="button" class="primary_btn common_btn" @onclick=" () => SaveFeedBack(meal)">Save Feedback</button>
+                                                        </div>
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                        else
+                                        {
+                                            // if there is feedback available
+                                            <tr colspan="6">
+                                                <td colspan="3">
+                                                    <div class="common_form_card mb_16">
+
+                                                        <div class="form_label_field_cont">
+                                                            <label for="addfeedback" class="form-label">Feedback <span class='mandatory_label'>*</span></label>
+                                                            <button type="button" class="primary_btn common_btn cursor_default" readonly>@GetFeedBackTypeValue(meal.FeedbackType, meal.CustomType!)</button>
+
+                                                        </div>
+                                                        <h4 class="common_sub_heading"> @meal.FeedbackDetails</h4>
+                                                        <p class="common_txt">
+                                                            Updated by @meal.FeedbackBy on
+                                                            @meal.UpdatedOn?.ToString(DateFormats.DdMmmmyyyyFormat.GetDescription())
+
+                                                        </p>
+                                                        <div class="table_inside_btns">
+                                                            <button type="button" class="secondary_btn common_btn" @onclick="()=>EditFeedBackData(meal.OrderId!)">
+                                                                <img src="./images/edit_icon.png" alt="edit">
+                                                                Edit Feedback
+                                                            </button>
+                                                            <button type="button" class="secondary_btn common_btn secondary_btn_red" @onclick="()=>FeedbackDeleteConfirmation(meal.OrderId!)">
+                                                                <img src="./images/xmark-solid.svg" alt="deactive">
+                                                                Delete Feedback
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </td>
+
+                                            </tr>
+                                        }
+                                    }
+                                    @if (meal.IsCreditMealOpened)
+                                    {
+                                        @if (string.IsNullOrEmpty(meal.CreditMealBy) || meal.IsEditModeActive)
+                                        {
+                                            <tr>
+                                                <td colspan="6">
+                                                    <div class="common_form_card mb_16 for_border_dark">
+                                                        <div class="form_label_field_cont">
+                                                            <label for="addCreditMeal" class="form-label">Remarks <span class='mandatory_label'>*</span></label>
+                                                            <InputText type="text" class="form-control" id="WriteCreditMeal" placeholder='Please enter remarks' @bind-Value="meal.CreditMealRemarkDetails" maxlength="4000" />
+                                                        </div>
+
+                                                        <div class="table_inside_btns">
+                                                            <button type="button" class="secondary_btn common_btn" @onclick="()=>ChangeCreditMealDivValues(meal.OrderId!)">Cancel</button>
+                                                            <button type="button" class="primary_btn common_btn" @onclick=" () => SaveCreditMeal(meal)">Save</button>
+                                                        </div>
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                        else
+                                        {
+                                            // if there is Credit Meal available
+                                            <tr colspan="6">
+                                                <td colspan="3">
+                                                    <div class="common_form_card mb_16">
+
+                                                        <div class="form_label_field_cont">
+                                                            <label for="addCreditMeal" class="form-label">Remarks</label>
+                                                        </div>
+                                                        <h4 class="common_sub_heading"> @meal.CreditMealRemarkDetails</h4>
+                                                        <p class="common_txt">
+                                                            Created by @meal.CreditMealBy on
+                                                            @meal.CreditMealCreatedOn?.ToString(DateFormats.DdMmmmyyyyFormat.GetDescription())
+
+                                                        </p>
+                                                    </div>
+                                                </td>
+
+                                            </tr>
+                                        }
+                                    }
+                                }
+
+                            </tbody>
+                        </table>
+                        <button type="button" class="secondary_btn mow_common_btn w-100" @onclick="LoadMoreMealHistoryData" hidden="@((totalRecordCount <= mealHistoryList.Count))">
+                            <img src="./images/spinner-solid.svg" alt="Spinner">
+                            <span>
+                                Show more...
+                            </span>
+                        </button>
+                    }
+                    else
+                    {
+                        <div class="no_data_found_container">
+                            <img src="images/new_no_data_found.svg" alt="" />
+                            <div class="common_txt">No Data Found</div>
+                        </div>
+                    }
+
+
+
+                </div>
+
+                <div class="tab-pane fade @(activeTab == ClientTabs.Exceptions.GetDescription() ? "show active" : "")">
+                    <div class="common_form_card  mb_16">
+                        <div class="row">
+                            <div class="col-lg-3 col-md-6 col-12">
+                                <div class="form_label_field_cont">
+                                    <label for="Route" class="form-label">Route <span class='mandatory_label'>*</span></label>
+                                    <p class="common_txt">@kitchenRouteData.RouteName</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-12">
+                                <div class="form_label_field_cont">
+                                    <label for="Kitchen" class="form-label">Kitchen <span class='mandatory_label'>*</span></label>
+                                    <p class="common_txt">@kitchenRouteData.KitchenName</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-12">
+                                <div class="form_label_field_cont">
+                                    <label for="Cut-Off-Time" class="form-label">Cut-Off Time <span class='mandatory_label'>*</span></label>
+                                    <p class="common_txt">@kitchenRouteData.CutOffTime</p> <p class='errortext'>* (Important Note: No changes will be accepted after the kitchen cut-off time)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-xl-12">
+                            @if (!clientViewOnly)
+                            {
+                                <div class='popup_open_link'>
+                                    <NavLink @onclick="()=>ExceptionPopupHideShow(true)" class='back_link blue_link d-flex align-items-center justify-content-end '>
+                                        <img src='./images/new-plus-solid.svg' alt='plus-circle' class="plus_circle_img" />
+                                        Add New Exception
+                                    </NavLink>
+                                </div>
+                            }
+                            <div class="custom_dialog exception_dialog modal-overlay @exceptionAddPopupShowHide">
+                                <div class='custom_dialog_container mx-75'>
+                                    <EditForm Model="exceptionInstance" OnValidSubmit="ValidateExceptionFields">
+                                        @*  <FluentValidationValidator /> *@
+                                        <div class='custom_dialog_container_content'>
+                                            <h3 class='common_heading mb_16'>@addExceptionDialogTitle</h3>
+                                        </div>
+
+                                        <div class="popup_content_scroll">
+                                            <div class="row">
+                                                <div class="col-xl-4 col-md-6 col-12">
+                                                    <div class="form_label_field_cont">
+                                                        <label for="From Date" class="form-label">From Date </label>
+                                                        <div class="mb-3">
+                                                            <DateInput TValue="DateTime?" Value="@mException.StartDate" EnableMinMax="true" Min="@minSelectableDate" ValueExpression="() => mException.StartDate" Placeholder="Exception Start Date" ValueChanged="OnFromDateChanged" readonly="@viewExceptionOnly" />
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-xl-4 col-md-6 col-12">
+                                                    <div class="form_label_field_cont">
+                                                        <label for="Dateofbirth" class="form-label">To Date </label>
+                                                        <div class="mb-3">
+                                                            <DateInput TValue="DateTime?" EnableMinMax="true" Min="@mException.StartDate" @bind-Value="@mException.EndDate" Placeholder="Exception End Date" readonly="@viewExceptionOnly" />
+                                                            @*   <ValidationMessage For="@(() =>@mException.EndDate)" class="errortext" /> *@
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-xl-4 col-md-6 col-12">
+                                                    <div class="form_label_field_cont">
+                                                        <div class="form_container radio_form_container">
+                                                            <label for="Status" class="form-label">Exception Status <span class="mandatory_label">*</span></label>
+                                                            <div class="common_radio_container d-flex flex-wrap gap-1">
+                                                                <InputRadioGroup @bind-Value="mException.Status">
+                                                                    <div class="form-check d-flex align-items-center gap-1">
+                                                                        <InputRadio id="flexRadioDefault1" Value="@("change")" class="form-check-input" disabled="@viewExceptionOnly" checked />
+                                                                        <label class="form-check-label mb-0 mt-1" for="flexRadioDefault1">
+                                                                            Change of Meal
+                                                                        </label>
+                                                                    </div>
+
+                                                                    <div class="form-check d-flex align-items-center gap-1">
+                                                                        <InputRadio id="flexRadioDefault2" Value="@("pause")" class="form-check-input" disabled="@viewExceptionOnly" />
+                                                                        <label class="form-check-label mb-0 mt-1" for="flexRadioDefault2">
+                                                                            On Hold
+                                                                        </label>
+                                                                    </div>
+                                                                </InputRadioGroup>
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            @if (mException.Status == "change")
+                                            {
+                                                @foreach (var exception in exceptionsDetailsList)
+                                                {
+                                                    <label for="MainMealSelection" class="form-label form-label-with-border">
+                                                        @exception.Title
+                                                        @if (exception!.ExceptionItemDto.ExceptionItem.MealCategory == "MN")
+                                                        {
+                                                            <span class="mandatory_label">*</span>
+                                                        }
+                                                    </label>
+                                                    <div class="row">
+                                                        <div class="col-xl-6 col-12">
+                                                            <div class="form_label_field_cont">
+                                                                <label for="MealType" class="form-label">
+                                                                    Meal Type
+
+                                                                    @if (exception!.ExceptionItemDto.ExceptionItem.MealCategory == "MN")
+                                                                    {
+                                                                        <span class="mandatory_label">*</span>
+                                                                    }
+                                                                </label>
+                                                                <select class="form-select" aria-label="Default select example" @onchange="(e => OnChangedExceptionMealType(e, exception.CardId))" disabled="@viewExceptionOnly">
+                                                                    <option selected value="-1">Select Meal Type</option>
+                                                                    @foreach (var data in mealTypesList.Where(m => m.MealCategory == exception!.ExceptionItemDto.ExceptionItem.MealCategory && m.Status == StatusType.ActiveStatus.GetDescription() || m.MealName == "None"))
+                                                                    {
+                                                                        if (data.MealId == exception.ExceptionItemDto!.ExceptionItem!.MealTypeId)
+                                                                        {
+                                                                            <option value="@data.Id" selected>@data.MealName</option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <option value="@data.Id">@data.MealName</option>
+                                                                        }
+                                                                    }
+                                                                </select>
+                                                                @*    <ValidationMessage For="@(() =>exceptionInstance.ExceptionItemDto.ExceptionItem.MealCategory)" class="errortext" /> *@
+                                                            </div>
+                                                        </div>
+                                                        @if (exception.IsSpecial)
+                                                        {
+                                                            <div class="col-xl-6 col-12">
+                                                                <div class="form_label_field_cont">
+                                                                    <label for="SelectMealInstruction" class="form-label">
+                                                                        Select Meal Instruction
+                                                                    </label>
+                                                                    <div class="common_multiselect @(viewExceptionOnly ? "readonly" : "")">
+                                                                        <MultiSelect Items="exception.SpecialInsListData" SelectedItems="exception.SelectedSpecialInsListData" SelectedItemsChanged="(updatedList => OnSelectedMultiCheckExceptionDropdown(updatedList,exception.CardId ))" GetItemText="item => item.Name" ItemId="Exception" DropdownPlaceholder="Select Special Instruction(s)" />
+
+                                                                        @*     <ValidationMessage For="@(() =>exceptionInstance.ExceptionItemDto.ExceptionItem.SpecialInstructionIds)" class="errortext" /> *@
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                        @if (exception.SelectedSpecialInsListData.Any(item => item.Id == 0))
+                                                        {
+                                                            // Code to execute if the list contains an item with the specified Id
+                                                            <div class="col-xl-12">
+                                                                <div class="form_label_field_cont">
+                                                                    @if (exception!.ExceptionItemDto.ExceptionItem.MealCategory == "MN")
+                                                                    {
+                                                                        <label for="OtherMealinstruction" class="form-label">Other Meal Instruction <span class='mandatory_label'>*</span></label>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <label for="OtherMealinstruction" class="form-label">Other Meal Instruction <span class='mandatory_label'>*</span></label>
+
+                                                                    }
+                                                                    <textarea rows="4" cols="50" class="form-control" @bind="exception!.ExceptionItemDto.ExceptionItem.Details" id='OtherMealinstruction' placeholder="Other Meal Instruction" readonly="@viewExceptionOnly"></textarea>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                        <div class="col-xl-12">
+                                                            <div class='weekdays_container'>
+                                                                <div class="form_label_field_cont">
+                                                                    <label for="Monday" class="form-label">Monday</label>
+                                                                    <InputNumber type="text" class="form-control" id="Monday" @bind-Value="@exception.ExceptionItemDto!.ExceptionItem!.Monday" readonly="@viewExceptionOnly" />
+                                                                    @*    <ValidationMessage For="@(() =>exceptionInstance.ExceptionItemDto.ExceptionItem.Monday)" class="errortext" /> *@
+                                                                </div>
+                                                                <div class="form_label_field_cont">
+                                                                    <label for="Tuesday" class="form-label">Tuesday</label>
+                                                                    <InputNumber type="text" class="form-control" id="Tuesday" @bind-Value="@exception.ExceptionItemDto!.ExceptionItem!.Tuesday" readonly="@viewExceptionOnly" />
+                                                                    @*    <ValidationMessage For="@(() =>exceptionInstance.ExceptionItemDto.ExceptionItem.Tuesday)" class="errortext" /> *@
+                                                                </div>
+                                                                <div class="form_label_field_cont">
+                                                                    <label for="Wednesday" class="form-label">Wednesday</label>
+                                                                    <InputNumber type="text" class="form-control" id="Wednesday" @bind-Value="@exception.ExceptionItemDto!.ExceptionItem!.Wednesday" readonly="@viewExceptionOnly" />
+                                                                    @*   <ValidationMessage For="@(() =>exceptionInstance.ExceptionItemDto.ExceptionItem.Wednesday)" class="errortext" /> *@
+                                                                </div>
+                                                                <div class="form_label_field_cont">
+                                                                    <label for="Thursday" class="form-label">Thursday</label>
+                                                                    <InputNumber type="text" class="form-control" id="Thursday" @bind-Value="@exception.ExceptionItemDto!.ExceptionItem!.Thursday" readonly="@viewExceptionOnly" />
+                                                                    @*   <ValidationMessage For="@(() =>exceptionInstance.ExceptionItemDto.ExceptionItem.Thursday)" class="errortext" /> *@
+                                                                </div>
+                                                                <div class="form_label_field_cont">
+                                                                    <label for="Friday" class="form-label">Friday</label>
+                                                                    <InputNumber type="text" class="form-control" id="Friday" @bind-Value="@exception.ExceptionItemDto!.ExceptionItem!.Friday" readonly="@viewExceptionOnly" />
+                                                                    @*    <ValidationMessage For="@(() =>exceptionInstance.ExceptionItemDto.ExceptionItem.Friday)" class="errortext" /> *@
+                                                                </div>
+                                                                <div class="form_label_field_cont">
+                                                                    <label for="Saturday" class="form-label">Saturday</label>
+                                                                    <InputNumber type="text" class="form-control" id="Saturday" placeholder='0' @bind-Value="@exception.ExceptionItemDto!.ExceptionItem!.Saturday" disabled />
+                                                                </div>
+                                                                <div class="form_label_field_cont">
+                                                                    <label for="Sunday" class="form-label">Sunday</label>
+                                                                    <InputNumber type="text" class="form-control" id="Sunday" placeholder='0' @bind-Value="@exception.ExceptionItemDto!.ExceptionItem!.Sunday" disabled />
+                                                                    <InputNumber type="text" class="form-control" id="Sunday" placeholder='Sunday' @bind-Value="@exception.ExceptionItemDto!.ExceptionItem.ExceptionId" hidden />
+                                                                    <InputNumber type="text" class="form-control" id="Sunday" placeholder='Sunday' @bind-Value="@exception.ExceptionItemDto!.Exception.Id" hidden />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+
+                                                    </div>
+                                                }
+                                            }
+                                            <div class="col-xl-4 col-md-6 col-12">
+                                                <div class="form_label_field_cont">
+                                                    <label for="Route" class="form-label">Route <span class='mandatory_label'>*</span></label>
+                                                    <input type="text" class="form-control" id="Route" placeholder='@kitchenRouteData.RouteName' disabled>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class='popup_form_button_container pt_16'>
+                                            <button type="button" class="secondary_btn common_btn" @onclick="GenerateExceptionPreview">Preview</button>
+                                            <button type="button" class="secondary_btn common_btn" @onclick="() => ExceptionPopupHideShow(isFromCancel:true)">Cancel</button>
+                                            <button type="submit" class="primary_btn  common_btn" disabled="@viewExceptionOnly">Save Exception</button>
+                                        </div>
+                                    </EditForm>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="nav nav-tabs">
+                        <li class="nav-item">
+                            <button type="button" class="nav-link @(exceptionTab == ClientTabs.ShowAllException.GetDescription() ? "show active" : "")"
+                                    @onclick='() => exceptionSetActiveTab(ClientTabs.ShowAllException.GetDescription())'>
+                                Show All
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button type="button" class="nav-link @(exceptionTab == ClientTabs.ShowExceptionWithDates.GetDescription()? "show active" : "")"
+                                    @onclick='() => exceptionSetActiveTab(ClientTabs.ShowExceptionWithDates.GetDescription())'>
+                                Show Date Range
+                            </button>
+                        </li>
+                    </ul>
+                    <div class="tab-content mt-3">
+                        <div class="tab-pane fade @(exceptionTab == ClientTabs.ShowAllException.GetDescription() ? "show active" : "")">
+                            <div class="row">
+                                @if (exceptionList.Count > 0)
+                                {
+                                    <div class="col-xl-12">
+                                        <div class="row">
+                                            <div class="col-xl-12">
+
+                                                <table class="table table-bordered common_table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th scope="col" class="wrap-content">From Date</th>
+                                                            <th scope="col">To Date</th>
+                                                            <th scope="col" class="wrap-content">Status</th>
+                                                            <th scope="col">Updated On</th>
+                                                            <th scope="col">Updated By</th>
+                                                            <th scope="col" class='w-120'>Actions</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var exception in exceptionList)
+                                                        {
+                                                            <tr>
+                                                                <td data-label="Call Log Date" class="wrapcontent">@exception.StartDate?.ToString(DateFormats.DdMmmmyyyyFormat.GetDescription())</td>
+                                                                <td data-label="Details">@exception.EndDate?.ToString(DateFormats.DdMmmmyyyyFormat.GetDescription())</td>
+                                                                <td data-label="Incident Date">@exception.Status</td>
+                                                                <td data-label="Updated By">@exception.UpdatedOn?.ToString(DateFormats.DdMmmmyyyyFormat.GetDescription())</td>
+                                                                <td data-label="Updated By">@exception.UpdatedByUser</td>
+                                                                <td data-label="Actions">
+                                                                    <div class="common_links_container">
+                                                                        @if (!clientViewOnly)
+                                                                        {
+                                                                            <Tooltip Title="Edit">
+                                                                                <a href="javascript:void(0);"
+                                                                                   class="table_action_btn cursor_btn ml-16"
+                                                                                   @onclick="() => EditException(exception.Id)">
+                                                                                    <img src="./images/edit_icon.png" alt="edit" />
+                                                                                </a>
+                                                                            </Tooltip>
+                                                                        }
+                                                                        <Tooltip Title="View">
+                                                                            <NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => ViewException(exception.Id)">
+                                                                                <img src="./images/eye-solid.svg" alt="view">
+                                                                            </NavLink>
+                                                                        </Tooltip>
+                                                                        @if (!clientViewOnly)
+                                                                        {
+                                                                            <Tooltip Title="Delete">
+                                                                                <a href="javascript:void(0);"
+                                                                                   class="table_action_btn cursor_btn ml-16"
+                                                                                   @onclick="() => ShowDeleteExceptionConfirm(exception)">
+                                                                                    <img src="./images/trash-alt-solid.svg" alt="delete" />
+                                                                                </a>
+                                                                            </Tooltip>
+                                                                        }
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        }
+
+
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="secondary_btn mow_common_btn w-100" @onclick="LoadMoreExceptionsData" hidden="@((totalExceptionRecords <= exceptionList.Count))">
+                                        <img src="./images/spinner-solid.svg" alt="Spinner">
+                                        <span>
+                                            Show more...
+                                        </span>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <div class="no_data_found_container">
+                                        <img src="images/new_no_data_found.svg" alt="" />
+                                        <div class="common_txt">No Data Found</div>
+                                    </div>
+                                }
+
+                            </div>
+                        </div>
+                        <div class="tab-pane fade @(exceptionTab == ClientTabs.ShowExceptionWithDates.GetDescription() ? "show active" : "")">
+                            <div class="row ">
+                                <div class='col-xl-4 col-md-6 col-12'>
+                                    <div class="form_label_field_cont">
+                                        <label for="Dateofbirth" class="form-label">From Date </label>
+                                        <div class="mb-3">
+                                            <DateInput TValue="DateOnly" @bind-Value="@exceptionFromSelectedDate" Placeholder="From" />
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class='col-xl-4 col-md-6 col-12'>
+                                    <div class="form_label_field_cont">
+                                        <label for="Dateofbirth" class="form-label">Till Date</label>
+                                        <div class="mb-3">
+                                            <DateInput TValue="DateOnly?" @bind-Value="@exceptionToSelectedDate" Placeholder="To" />
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-4 col-md-6 col-12">
+                                    <button type="button" class="primary_btn common_btn mt-24 w-100 mobile-mt-0 mb-3"
+                                            @onclick='() =>GetExceptionDateWiseData()' disabled="@viewExceptionOnly">
+                                        Search
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="row">
+                                @if (exceptionList.Count > 0)
+                                {
+                                    <div class="col-xl-12">
+
+                                        <table class="table table-bordered common_table">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col" class="wrap-content">From Date</th>
+                                                    <th scope="col">To Date</th>
+                                                    <th scope="col" class="wrap-content">Status</th>
+                                                    <th scope="col">Updated On</th>
+                                                    <th scope="col">Updated By</th>
+                                                    <th scope="col" class='w-120'>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var exception in exceptionList)
+                                                {
+                                                    <tr>
+                                                        <td data-label="Call Log Date" class="wrapcontent">@exception.StartDate?.ToString(DateFormats.DdMmmmyyyyFormat.GetDescription())</td>
+                                                        <td data-label="Details">@exception.EndDate?.ToString(DateFormats.DdMmmmyyyyFormat.GetDescription())</td>
+                                                        <td data-label="Incident Date">@exception.Status</td>
+                                                        <td data-label="Updated By">@exception.UpdatedOn?.ToString(DateFormats.DdMmmmyyyyFormat.GetDescription())</td>
+                                                        <td data-label="Updated By">@exception.UpdatedByUser</td>
+                                                        <td data-label="Actions">
+                                                            <div class="common_links_container">
+                                                                @if (!clientViewOnly)
+                                                                {
+                                                                    <Tooltip Title="Edit">
+                                                                        <a href="javascript:void(0);"
+                                                                           class="table_action_btn cursor_btn ml-16"
+                                                                           @onclick="() =>EditException(exception.Id)">
+                                                                            <img src="./images/edit_icon.png" alt="edit" />
+                                                                        </a>
+                                                                    </Tooltip>
+                                                                }
+                                                                <Tooltip Title="View">
+                                                                    <NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => ViewException(exception.Id)">
+                                                                        <img src="./images/eye-solid.svg" alt="view">
+                                                                    </NavLink>
+                                                                </Tooltip>
+                                                                @if (!clientViewOnly)
+                                                                {
+                                                                    <Tooltip Title="Delete">
+                                                                        <a href="javascript:void(0);"
+                                                                           class="table_action_btn cursor_btn ml-16"
+                                                                           @onclick="() => ShowDeleteExceptionConfirm(exception)">
+                                                                            <img src="./images/trash-alt-solid.svg" alt="delete" />
+                                                                        </a>
+                                                                    </Tooltip>
+                                                                }
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <button type="button" class="secondary_btn mow_common_btn w-100" @onclick="LoadMoreExceptionsData" hidden="@((totalExceptionDateWiseRecords <= exceptionList.Count))">
+                                        <img src="./images/spinner-solid.svg" alt="Spinner">
+                                        <span>
+                                            Show more...
+                                        </span>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <div class="no_data_found_container">
+                                        <img src="images/new_no_data_found.svg" alt="" />
+                                        <div class="common_txt">No Data Found</div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="tab-pane fade @(activeTab == ClientTabs.CallLogs.GetDescription() ? "show active" : "")">
+
+                    <EditForm Model="@addCallLogRequestDto" OnValidSubmit="SaveCallLogs">
+                        <FluentValidationValidator />
+                        <div class="row">
+                            <div class="col-xl-12">
+                                @if (SaveEditButton != Operation.View)
+                                {
+                                    <div class='popup_open_link'>
+                                        <NavLink @onclick="()=>AddCallLogs()" class='back_link blue_link d-flex align-items-center justify-content-end '>
+                                            <img src='./images/new-plus-solid.svg' alt='plus-circle' class="plus_circle_img" />
+                                            Add Call Logs
+                                        </NavLink>
+                                    </div>
+                                }
+                                <div class="custom_dialog  modal-overlay @callLogsAddPopupShowHide">
+                                    <div class='custom_dialog_container'>
+                                        <div class='custom_dialog_container_content heading_back_cont'>
+                                            <h3 class='common_heading'>@addCallLogDialogTitle  </h3>
+                                            @if (viewCallLogOnly)
+                                            {
+                                                <a class='back_link blue_link' @onclick='()=>CallLogPopupHideShow()'>
+                                                    <img src='./images/chevron-left.svg' alt='chevron left' />
+                                                    Go Back
+                                                </a>
+                                            }
+
+                                        </div>
+                                        <div class='call_log_textfields_fullwidth'>
+                                            <div class="form_label_field_cont">
+                                                <label for="Date" class="form-label">Date <span class="mandatory_label">*</span></label>
+                                                <div class="mb-3" desabled="@viewCallLogOnly">
+                                                    <InputDate @bind-Value="@addNewCallLogsSelectedDate"
+                                                               class="form-control"
+                                                               max="@DateTime.Today.ToString("yyyy-MM-dd")" readonly="@viewCallLogOnly" />
+                                                </div>
+                                            </div>
+
+                                            <div class="form_label_field_cont">
+                                                <label for="Notes" class="form-label">Notes <span class="mandatory_label">*</span></label>
+                                                @* <InputTextArea class="form-control" @bind-Value="@addCallLogRequestDto!.Details" id="Notes" placeholder="Notes" readonly="@viewCallLogOnly"/> *@
+                                                <textarea rows="4" cols="50" class="form-control" id='Addresslineone' @bind="addCallLogRequestDto!.Details" placeholder="Notes" readonly="@viewCallLogOnly"></textarea>
+
+                                                <ValidationMessage For="@(() =>addCallLogRequestDto.Details)" class="errortext" />
+
+                                            </div>
+                                        </div>
+                                        <div class='popup_form_button_container'>
+                                            @if (!viewCallLogOnly)
+                                            {
+                                                <button type="button" class="secondary_btn common_btn" @onclick="()=>CallLogPopupHideShow()">Cancel</button>
+                                                <button type="submit" class="primary_btn common_btn">Save Call Log</button>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </EditForm>
+                    @if (SaveEditButton != Operation.View)
+                    {
+                        <ul class="nav nav-tabs">
+                            <li class="nav-item">
+                                <button type="button" class="nav-link @(callLogTab == ClientTabs.ShowAllCallLog.GetDescription() ? "show active" : "")"
+                                        @onclick='() => callLogsSetActiveTab(ClientTabs.ShowAllCallLog.GetDescription())'>
+                                    Show All
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button type="button" class="nav-link @(callLogTab == ClientTabs.ShowCallLogWithDates.GetDescription()? "show active" : "")"
+                                        @onclick='() => callLogsSetActiveTab(ClientTabs.ShowCallLogWithDates.GetDescription())'>
+                                    Show Date Range
+                                </button>
+                            </li>
+                        </ul>
+                    }
+                    <div class="tab-content mt-3">
+                        <div class="tab-pane fade @(callLogTab == ClientTabs.ShowAllCallLog.GetDescription() ? "show active" : "")">
+                            <div class="row">
+                                <div class="col-xl-12">
+                                    @if (callLogsList.Count > 0)
+                                    {
+                                        <table class="table table-bordered common_table mt-0">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col" class="wrap-content">Call Log Date</th>
+                                                    <th scope="col" class='w-500'>Details</th>
+                                                    <th scope="col" class="wrap-content">Incident Date</th>
+                                                    <th scope="col">Updated By</th>
+                                                    <th scope="col" class='w-120'>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+
+                                                @foreach (var callLogs in callLogsList)
+                                                {
+                                                    <tr>
+                                                        <td data-label="Call Log Date" class="wrap-content">@callLogs.ChangedDate?.ToString(DateFormats.DdMmmmyyyyFormat.GetDescription()) </td>
+                                                        <td data-label="Details" class='table_word_break_text details_text'>
+                                                            @if (callLogs.Details?.Length <= 110)
+                                                            {
+                                                                @callLogs.Details
+                                                            }
+                                                            else
+                                                            {
+                                                                @if (callLogs.IsExpanded)
+                                                                {
+                                                                    @callLogs.Details
+                                                                    <NavLink class="ms-2 blue_link" @onclick="@(() => CallLogExpanded(callLogs))">
+                                                                        Read Less
+                                                                    </NavLink>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @callLogs!.Details!.Substring(0, 110)
+
+                                                                    <span>...</span>
+                                                                    <NavLink class="ms-2 blue_link" @onclick="@(() => CallLogExpanded(callLogs))">
+                                                                        Read More
+                                                                    </NavLink>
+                                                                }
+                                                            }
+                                                        </td>
+                                                        <td data-label="Incident Date">@callLogs.IncidentDate?.ToString(DateFormats.DdMmmmyyyyFormat.GetDescription()) </td>
+                                                        <td data-label="Updated By">@callLogs.UpdateByEmail</td>
+                                                        <td data-label="Actions">
+                                                            <div class="common_links_container">
+                                                                @if (clientViewOnly)
+                                                                {
+                                                                    <Tooltip Title="View">
+                                                                        <NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => ViewCallLog(callLogs.Id)">
+                                                                            <img src="./images/eye-solid.svg" alt="view">
+                                                                        </NavLink>
+                                                                    </Tooltip>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <Tooltip Title="Edit">
+                                                                        <NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => EditCallLog(callLogs.Id)">
+                                                                            <img src="./images/pen-solid.svg" alt="edit">
+                                                                        </NavLink>
+                                                                    </Tooltip>
+                                                                    <Tooltip Title="View">
+                                                                        <NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => ViewCallLog(callLogs.Id)">
+                                                                            <img src="./images/eye-solid.svg" alt="view">
+                                                                        </NavLink>
+                                                                    </Tooltip>
+                                                                    <Tooltip Title="Delete">
+                                                                        <NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => ShowDeleteCallLogConfirm(callLogs.Id)">
+                                                                            <img src="./images/trash-alt-solid.svg" alt="Delete">
+                                                                        </NavLink>
+                                                                    </Tooltip>
+                                                                }
+
+
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                        <button class="secondary_btn mow_common_btn w-100" @onclick="SelectedPage" hidden="@((totalCallLogsRecords <= callLogsList.Count))">
+                                            <img src="./images/spinner-solid.svg" alt="Spinner">
+                                            <span>
+                                                Show more...
+                                            </span>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <div class="no_data_found_container">
+                                            <img src="images/new_no_data_found.svg" alt="" />
+                                            <div class="common_txt">No Data Found</div>
+                                        </div>
+                                    }
+                                </div>
+
+
+
+
+                            </div>
+                        </div>
+                        <div class="tab-pane fade @(callLogTab == ClientTabs.ShowCallLogWithDates.GetDescription() ? "show active" : "")">
+                            <div class="row ">
+                                <div class='col-xl-4 col-md-6 col-12'>
+                                    <div class="form_label_field_cont">
+                                        <label for="Dateofbirth" class="form-label">Form </label>
+                                        <div class="mb-3">
+                                            <DateInput TValue="DateOnly" @bind-Value="@callLogsFromSelectedDate" Placeholder="From" readonly="@clientViewOnly" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class='col-xl-4 col-md-6 col-12'>
+                                    <div class="form_label_field_cont">
+                                        <label for="Dateofbirth" class="form-label">To </label>
+                                        <div class="mb-3">
+                                            <DateInput TValue="DateOnly" @bind-Value="@callLogsToSelectedDate" Placeholder="From" readonly="@clientViewOnly" />
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-4 col-md-4 col-12 dashboard_container">
+                                    <button type="button" class="primary_btn common_btn"
+                                            @onclick='() =>GetCallLogsDateWiseData()'>
+                                        Search
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-xl-12">
+                                    @if (callLogsList.Count > 0)
+                                    {
+                                        <table class="table table-bordered common_table mt-0">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Call Log Date</th>
+                                                    <th scope="col" class='w-500'>Details</th>
+                                                    <th scope="col">Incident Date</th>
+                                                    <th scope="col">Updated By</th>
+                                                    <th scope="col" class='w-120'>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var callLogs in callLogsList)
+                                                {
+                                                    <tr>
+                                                        <td data-label="Call Log Date" class="wrap-content">@callLogs.ChangedDate?.ToString(DateFormats.DdMmmmyyyyFormat.GetDescription()) </td>
+                                                        <td data-label="Details" class='table_word_break_text details_text'>
+                                                            @if (callLogs.Details?.Length <= 110)
+                                                            {
+                                                                @callLogs.Details
+                                                            }
+                                                            else
+                                                            {
+                                                                @if (callLogs.IsExpanded)
+                                                                {
+                                                                    @callLogs.Details
+                                                                    <NavLink class="ms-2 blue_link" @onclick="@(() => CallLogExpanded(callLogs))">
+                                                                        Read Less
+                                                                    </NavLink>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @callLogs!.Details!.Substring(0, 110)
+
+                                                                    <span>...</span>
+                                                                    <NavLink class="ms-2 blue_link" @onclick="@(() => CallLogExpanded(callLogs))">
+                                                                        Read More
+                                                                    </NavLink>
+                                                                }
+                                                            }
+                                                        </td>
+                                                        <td data-label="Incident Date">@callLogs.IncidentDate?.ToString(DateFormats.DdMmmmyyyyFormat.GetDescription()) </td>
+                                                        <td data-label="Updated By">@callLogs.UpdateByEmail</td>
+                                                        <td data-label="Actions">
+                                                            <div class="common_links_container">
+                                                                <Tooltip Title="Edit">
+                                                                    <NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => EditCallLog(callLogs.Id)">
+                                                                        <img src="./images/pen-solid.svg" alt="edit">
+                                                                    </NavLink>
+                                                                </Tooltip>
+                                                                <Tooltip Title="View">
+                                                                    <NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => ViewCallLog(callLogs.Id)">
+                                                                        <img src="./images/eye-solid.svg" alt="view">
+                                                                    </NavLink>
+                                                                </Tooltip>
+                                                                <Tooltip Title="Delete">
+                                                                    <NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => ShowDeleteCallLogConfirm(callLogs.Id)">
+                                                                        <img src="./images/trash-alt-solid.svg" alt="delete">
+                                                                    </NavLink>
+                                                                </Tooltip>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                }
+
+                                            </tbody>
+                                        </table>
+                                        <button class="secondary_btn mow_common_btn w-100" @onclick="SelectedPage" hidden="@((totalCallLogsRecords <= callLogsList.Count))">
+                                            <img src="./images/spinner-solid.svg" alt="Spinner">
+                                            <span>
+                                                Show more...
+                                            </span>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <div class="no_data_found_container">
+                                            <img src="images/new_no_data_found.svg" alt="" />
+                                            <div class="common_txt">No Data Found</div>
+                                        </div>
+                                    }
+
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<div style="position: absolute; top: -9999px; left: -9999px;">
+    <div id="exceptionInfo" style="width: 100%; padding: 20px; border: none; background: #fff !important;">
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Exception Labels</title>
+            <link rel="preconnect" href="https://fonts.googleapis.com">
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+            <style>
+                body {
+                    font-family: "Inter", sans-serif;
+                    margin: 0;
+                    background-color: #fff;
+                }
+
+                .outer-table {
+                    width: 100%;
+                    max-width: 800px;
+                    margin: 0 auto;
+                    border-collapse: collapse;
+                    padding: 0;
+                }
+
+                .inner-label-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    padding: 0;
+                    border: none;
+                }
+
+                .label-cell {
+                    width: 33.33%;
+                    height: 150px;
+                    padding: 10px;
+                    vertical-align: baseline;
+                    border: 0.5px solid #000;
+                    max-width: 245px;
+                }
+
+                .label-empty-cell {
+                    width: 33.33%;
+                    height: 150px;
+                    padding: 10px;
+                    vertical-align: baseline;
+                }
+
+                .label-text {
+                    color: #000;
+                    margin: 0;
+                    font-size: 10px;
+                }
+
+                .label-date {
+                    text-align: right;
+                    color: #000;
+                    font-size: 12px;
+                    font-weight: 500;
+                    margin: 0;
+                    border: 1px solid #000;
+                    padding: 6px;
+                    display: inline-block;
+                }
+
+                .spacer {
+                    height: 6px;
+                }
+            </style>
+        </head>
+        <body>
+            <table class="outer-table">
+                <tbody>
+                    @{
+                        var filteredList = exceptionsDetailsList
+                        .Where(x => x.SelectedSpecialInsListData.Count > 0)
+                        .ToList();
+                    }
+
+                    @for (int i = 0; i < filteredList.Count; i += 3)
+                    {
+                        <tr>
+                            @for (int j = i; j < i + 3 && j < filteredList.Count; j++)
+                            {
+                                var e = filteredList[j];
+                                <td class="label-cell">
+                                    <table class="inner-label-table">
+                                        <tbody>
+                                            <tr>
+                                                <td style="text-align: right;">
+                                                    <p class="label-date">
+                                                        @DateTime.Now.ToString("dd MMMM yy, dddd")
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                            <tr><td class="spacer"></td></tr>
+                                            <tr>
+                                                <td><p class="label-text">@kitchenRouteData.RouteName</p></td>
+                                            </tr>
+                                            <tr>
+                                                <td><p class="label-text">@clientData.FirstName</p></td>
+                                            </tr>
+
+                                            @{
+                                                // Safely retrieve the MealName
+                                                string mealN = "";
+                                                var category = e.ExceptionItemDto.ExceptionItem.MealCategory;
+                                                var mealTypeId = e.ExceptionItemDto.ExceptionItem.MealTypeId;
+
+                                                var match = mealTypesList
+                                                .FirstOrDefault(m => m.MealCategory == category && m.MealId == mealTypeId);
+
+                                                if (match != null)
+                                                {
+                                                    mealN = match.MealName;
+                                                }
+                                            }
+
+                                            <tr>
+                                                <td>
+                                                    <p class="label-text">
+                                                        0 @e.ExceptionItemDto.ExceptionItem.MealCategory - @mealN
+                                                    </p>
+                                                </td>
+                                            </tr>
+
+                                            @foreach (var x in e.SelectedSpecialInsListData)
+                                            {
+                                                <tr>
+                                                    <td><p class="label-text">@x.Name</p></td>
+                                                </tr>
+                                            }
+
+                                            @if (!string.IsNullOrEmpty(e.ExceptionItemDto.ExceptionItem.Details))
+                                            {
+                                                <tr>
+                                                    <td><p class="label-text">@e.ExceptionItemDto.ExceptionItem.Details</p></td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </body>
+
+    </html>
+</div>
+</div>
+@code {
+
+    protected async Task GenerateExceptionPdf()
+    {
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("generateExceptionInfo");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error invoking JavaScript: {ex.Message}");
+        }
+
+
+    }
+}
+
+

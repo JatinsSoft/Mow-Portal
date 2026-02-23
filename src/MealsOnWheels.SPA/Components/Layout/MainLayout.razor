@@ -1,0 +1,271 @@
+﻿@using Blazored.SessionStorage
+@using MealsOnWheels.SPA.CommonHelper
+@using MealsOnWheels.SPA.Components.Models.Login
+@using MealsOnWheels.SPA.Components.Models.UserManagement
+@using MealsOnWheels.SPA.Components.Layout
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Services
+@using MealsOnWheels.SPA.ApiIntegration.UserManagement
+@using MealsOnWheels.SPA.Components.Models.Common
+@using Newtonsoft.Json
+@inherits CommonLayoutComponentBase
+<!-- <div class="dashboard_container @(isSidebarCollapsed ? "collapsed_sidebar" : "")"> -->
+<div class="dashboard_container">
+    <NavMenu @ref="navMenu" />
+    <Loader />
+    <main>
+        <div class="dashboard_content">
+            <div class="dashboard_header">
+                <div class="dashboard_header_left">
+                    <!-- <button class="hamburger_icon">
+                    <img src="./images/bars-solid.svg" alt="hamberger icon">
+                    </button> -->
+                    <button class='new_hamburger_icon hamburger_icon'>
+                        <div class="hamburger_line hamburger_line_one"></div>
+                        <div class="hamburger_line hamburger_line_two"></div>
+                        <div class="hamburger_line hamburger_line_three"></div>
+                    </button>
+                </div>
+                <div class="dashboard_header_right">
+                    <div class="user_dropdown">
+                        <div class="user_initials" @onclick="ToggleUserDropdown" id="userDropdown">
+                            @NameInitials
+                        </div>
+                        <div class="user_details @(isUserDropdownOpen ? "" : "d-none")">
+                            <p class="user_name">@FirstName</p>
+                            <ul class="my_profile_list">
+                                <li>
+                                    <a @onclick="ViewAccount">
+                                        <img src="./images/sidebar_images/user_management.svg" alt="my account">
+                                        <span class="my_profile_list_link" style="cursor: pointer;">
+                                            My Account
+                                        </span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a @onclick="LogOut">
+                                        <img src="./images/logout.svg" alt="logout">
+                                        <span class="my_profile_list_link">
+                                            Logout
+                                        </span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @Body
+        </div>
+    </main>
+</div>
+
+<Toasts class="p-3 " AutoHide="true" Delay="5000" Placement="ToastsPlacement.TopCenter"></Toasts>
+
+@code {
+    private DotNetObjectReference<MainLayout>? _dotNetHelper;
+    private int IdleTimeoutMilliseconds = 0;
+    private UserResponseData UserLoginStateContainer { get; set; } = null!;
+    private List<SwitchRoleDataDto> UserRolesList { get; set; } = null!;
+    private string FirstName { get; set; } = null!;
+    private string LastName { get; set; } = null!;
+    private string NameInitials { get; set; } = null!;
+    private ICollection<RoleData> UserRoles { get; set; } = null!;
+    private SwitchRoleDataDto SelectedUserRole { get; set; } = null!;
+    private NavMenu navMenu = null!;
+    private UserResponseData UserData { get; set; } = null!;
+    protected UserDetailsData loggedUserData = new();
+    private long userId;
+    [Inject] protected IMowUserApi mowUserApi { get; set; } = null!;
+    [Inject] protected IEntityTransferService tServices { get; set; } = null!;
+    [Inject] protected LoadingService LoadingService { get; set; } = null!;
+    @inject IJSRuntime JS
+    DotNetObjectReference<MainLayout>? dotNetRef;
+    IJSObjectReference? jsModule;
+   
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        // line added for login bypass
+        GetSessionValues();
+        if (UserLoginStateContainer != null)
+        {
+            FirstName = UserLoginStateContainer.FullName.Split(" ")[0];
+            NameInitials = FormatName(UserLoginStateContainer.FullName);
+            LastName = UserLoginStateContainer.LastName;
+            userId = UserLoginStateContainer.UserId;
+            if (UserLoginStateContainer.Roles != null && UserLoginStateContainer.Roles.Count > 0)
+            {
+                UserRoles = UserLoginStateContainer.Roles;
+                if (SelectedUserRole == null || SelectedUserRole.Id == 0)
+                {
+                    RoleData UserRoleData = UserLoginStateContainer.Roles.First();
+                    SelectedUserRole = new SwitchRoleDataDto()
+                        {
+                            Id = UserRoleData.Id,
+                            Name = UserRoleData.Name,
+                            Description = UserRoleData.Description,
+                            IsActive = UserRoleData.IsActive,
+                            RoleId = UserRoleData.RoleId,
+                        };
+
+                    SessionServiceObj.RemoveSessionValue("SelectedUserRole");
+                    var SelectedUserRoleStr = JsonConvert.SerializeObject(SelectedUserRole);
+                    SessionServiceObj.SetSessionValue("SelectedUserRole", SelectedUserRoleStr);
+                    SessionServiceObj.SetSessionValue("RoleId", Convert.ToString(SelectedUserRole.RoleId));
+                }
+                else
+                {
+                    var SelectedRoleFromSession = SessionServiceObj.GetSessionValue("SelectedUserRole");
+                    SelectedUserRole = JsonConvert.DeserializeObject<SwitchRoleDataDto>(SelectedRoleFromSession) ?? new SwitchRoleDataDto();
+                }
+            }
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            IdleTimeoutMilliseconds = Config.SessionConfiguration.ExpireInMilliseconds;
+            _dotNetHelper = DotNetObjectReference.Create(this);
+            await TriggerJS.InvokeVoidAsync("initializeIdleTimeout", _dotNetHelper, IdleTimeoutMilliseconds);
+            dotNetRef = DotNetObjectReference.Create(this);
+            jsModule = await JS.InvokeAsync<IJSObjectReference>("registerOutsideClickHandler", "userDropdown", dotNetRef);
+        }
+    }
+
+    [JSInvokable]
+    public void OnUserIdle()
+    {
+        Navigation.NavigateTo(PageRouteTo.Logout.GetDescription(), true);
+    }
+
+    public void Dispose()
+    {
+        _dotNetHelper?.Dispose();
+    }
+
+    private async Task NotifyLayoutChange()
+    {
+        //Any Logic can be triggered from here on layout update
+        if (navMenu != null)
+        {
+            //Callback event invoked in NavMenu to notify it of the change
+            await navMenu.HandleLayoutChange();
+        }
+
+        ////TODO: Refresh the Role based data logic to be added here Or in NavMenu
+        //Redirect back to Dashboard and Refresh the Role based data
+        Navigation.NavigateTo(PageRouteTo.Dashboard.GetDescription(), true);
+    }
+
+    private async Task SwitchRole(RoleData roleData)
+    {
+        SelectedUserRole = new SwitchRoleDataDto()
+            {
+                Id = roleData.Id,
+                Name = roleData.Name,
+                Description = roleData.Description,
+                IsActive = roleData.IsActive
+            };
+
+        SessionServiceObj.RemoveSessionValue("SelectedUserRole");
+        var SelectedUserRoleStr = JsonConvert.SerializeObject(SelectedUserRole);
+        SessionServiceObj.SetSessionValue("SelectedUserRole", SelectedUserRoleStr);
+        SessionServiceObj.SetSessionValue("RoleId", Convert.ToString(SelectedUserRole.Id));
+        SessionServiceObj.RemoveSessionValue("ControlFilterData");
+        await NotifyLayoutChange();
+        StateHasChanged();
+    }
+
+    private void LogOut()
+    {
+        SessionServiceObj.RemoveSessionValue("ControlFilterData");
+        Navigation.NavigateTo(PageRouteTo.Logout.GetDescription(), true);
+    }
+
+    private void GetSessionValues()
+    {
+        var UserDataFromSession = SessionServiceObj.GetSessionValue("UserData");
+        var UserRoleDataFromSession = SessionServiceObj.GetSessionValue("UserRoleData");
+        var SelectedRoleFromSession = SessionServiceObj.GetSessionValue("SelectedUserRole");
+
+        UserLoginStateContainer = JsonConvert.DeserializeObject<UserResponseData>(UserDataFromSession) ?? new UserResponseData();
+        UserRolesList = JsonConvert.DeserializeObject<List<SwitchRoleDataDto>>(UserRoleDataFromSession) ?? new List<SwitchRoleDataDto>();
+        SelectedUserRole = JsonConvert.DeserializeObject<SwitchRoleDataDto>(SelectedRoleFromSession) ?? new SwitchRoleDataDto();
+    }
+
+    private void RedirectToDashboard()
+    {
+        Navigation.NavigateTo(PageRouteTo.Dashboard.GetDescription(), true);
+    }
+
+
+    private bool isUserDropdownOpen = false;
+
+    private void ToggleUserDropdown()
+    {
+        isUserDropdownOpen = !isUserDropdownOpen;
+    }
+
+    [JSInvokable]
+    public void CloseDropdown()
+    {
+        isUserDropdownOpen = false;
+        StateHasChanged();
+    }
+
+    private string FormatName(string fullName)
+    {
+        if (string.IsNullOrWhiteSpace(fullName))
+            return "NA";
+
+        var parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length >= 2)
+        {
+            return $"{char.ToUpper(parts[0][0])}{char.ToUpper(parts[^1][0])}";
+        }
+        else if (parts.Length == 1)
+        {
+            return parts[0].Length >= 2
+                ? parts[0].Substring(0, 2).ToUpper()
+                : $"{char.ToUpper(parts[0][0])}_";
+        }
+        else
+        {
+            return "NA";
+        }
+    }
+    private async Task ViewAccount()
+    {
+        try
+        {
+            LoadingService.ShowLoader();
+            var result = await mowUserApi.GetUserById(new RequestIdModel { Id = userId });
+
+            if (result.Success && result.Payload != null)
+            {
+                loggedUserData = result.Payload;
+                await tServices.SetAsync(loggedUserData);
+                Navigation.NavigateTo("/add-usermanagement/1");
+            }
+            else
+            {
+                Console.WriteLine("Failed to fetch user data in ViewAccount. API Error: {Error}", result.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Exception in ViewAccount: {ex.Message}\n{ex.StackTrace}");
+        }
+        finally
+        {
+            LoadingService.HideLoader();
+        }
+    }
+}

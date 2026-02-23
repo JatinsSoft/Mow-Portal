@@ -1,0 +1,48 @@
+﻿<div class="d-flex gap-2">
+    <select class="form-select" @onchange="HandleHourChange" hidden="@IsReadOnly">
+        <option disabled selected>Select Hour</option>
+        @for (int h = 0; h < 24; h++)
+        {
+            <option value="@h" selected="@(selectedHour == h)">@($"{h:D2}")</option>
+        }
+    </select>
+    <select class="form-select" @onchange="HandleMinuteChange" hidden="@IsReadOnly">
+        <option disabled selected>Select Minute</option>
+        @for (int m = 0; m < 60; m++)
+        {
+            <option value="@m" selected="@(selectedMinute == m)">@($"{m:D2}")</option>
+        }
+    </select>
+</div>
+<input type="text" class="form-control mt-2" value="@TimeOnlyValue.ToString(@"HH\:mm")" readonly />
+@code {
+    [Parameter] public bool IsReadOnly { get; set; }
+    [Parameter] public TimeOnly TimeOnlyValue { get; set; }
+    [Parameter] public EventCallback<TimeOnly> TimeOnlyValueChanged { get; set; }
+    private int? selectedHour => TimeOnlyValue.Hour;
+    private int? selectedMinute => TimeOnlyValue.Minute;
+    private async Task HandleHourChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var hour))
+        {
+            await UpdateTimeOnly(hour, selectedMinute ?? 0);
+        }
+    }
+    private async Task HandleMinuteChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var minute))
+        {
+            await UpdateTimeOnly(selectedHour ?? 0, minute);
+        }
+    }
+    private async Task UpdateTimeOnly(int hour, int minute)
+    {
+        if (minute == 60)
+        {
+            minute = 0;
+            hour = (hour + 1) % 24;
+        }
+        var updated = new TimeOnly(hour, minute);
+        await TimeOnlyValueChanged.InvokeAsync(updated);
+    }
+}

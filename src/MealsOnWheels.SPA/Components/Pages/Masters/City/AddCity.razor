@@ -1,0 +1,95 @@
+﻿@page "/add-city/{ViewOnly:int?}"
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Pages.Masters.City.BaseClass
+@using MealsOnWheels.SPA.Components.Pages.Masters.City
+
+
+@inherits AddCityBase
+
+    <EditForm Model="@cityRequestData" class="common_body" OnValidSubmit="Save" FormName="add-city">
+
+        <div class="common_form_container">
+        <CustomDialog @ref="confirmDialogRef" Message="Are you sure you want to cancel changes?" OnClose="@OnBackConfirmed" />
+                <CustomDialog @ref="confirmationDialog" Message=@ToastMessagesList.CityINfo.GetDescription() AlertTitle="Information" OnlyOkayRequired="true" OnClose="GoBack" />
+
+        <div class="heading_wrapper">
+            <h2 class="common_heading ">New City</h2>
+            @if (cityViewOnly)
+            {
+                <div class='form_button_container'>
+                    <button type="button" class="secondary_btn common_btn" @onclick="GoBack">Back</button>
+                    <button type="button" class="secondary_btn common_btn" @onclick='() => EditModeActive()'>Edit</button>
+                </div>
+            }
+
+        </div>
+        <FluentValidationValidator />
+
+        <div class="row">
+            <div class="col-xl-4 col-md-6 col-12">
+                <div class="form_label_field_cont">
+                    <label for="CityName" class="form-label">City Name<span class='mandatory_label'>*</span></label>
+                    <InputText class="form-control" @bind-Value="cityRequestData.Name" id="CityName" placeholder='City Name' readonly="@cityViewOnly" />
+                    <ValidationMessage For="@(() => cityRequestData!.Name)" class="errortext" />
+
+                </div>
+
+
+            </div>
+          
+            @if (SaveEditButton == Operation.Edit || SaveEditButton == Operation.View)
+            {
+                <div class="col-xl-4 col-md-6 col-4">
+                    <div class="form_label_field_cont">
+                        <label for="CreatedOn" class="form-label">City Creation Date</label>
+                        <input class="form-control" id="CreatedDate" readonly
+                               value="@(cityRequestData!.CreatedDate?.ToString("dd MMM, yyyy") ?? "")" />
+                    </div>
+                </div>
+            }
+            @if (SaveEditButton == Operation.Edit || SaveEditButton == Operation.View)
+            {
+
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <div class="form_container radio_form_container">
+                            <label for="CityStatus" class="form-label">City Status <span class="mandatory_label">*</span></label>
+                            <div class="common_radio_container d-flex flex-wrap gap-1" readonly="@cityViewOnly">
+                                <div class="form-check d-flex align-items-center gap-1">
+                                    <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault1"
+                                           value="Active"
+                                           @onchange="(e) => cityRequestData.Status = e.Value?.ToString()"
+                                           checked="@(cityRequestData.Status == "Active")" disabled="@cityViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="flexRadioDefault1">
+                                        Active
+                                    </label>
+                                </div>
+                                <div class="form-check d-flex align-items-center gap-1">
+                                    <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault2"
+                                           value="Inactive"
+                                           @onchange="(e) => cityRequestData.Status = e.Value?.ToString()"
+                                           checked="@(cityRequestData.Status == "Inactive")" disabled="@cityViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="flexRadioDefault2">
+                                        Inactive
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            
+        </div>
+    
+</div>
+    @if (SaveEditButton != Operation.View)
+    {
+       
+            <div class='form_button_container @actionButtonVisibleCss'>
+                <button type="button" class="secondary_btn common_btn" @onclick="BackConfirmation">Cancel</button>
+                <button type="submit" class="primary_btn common_btn">Save City</button>
+    
+            </div>
+       
+    }
+</EditForm>

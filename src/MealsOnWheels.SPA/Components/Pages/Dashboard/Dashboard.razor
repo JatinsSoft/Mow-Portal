@@ -1,0 +1,148 @@
+﻿@page "/dashboard"
+@using MealsOnWheels.SPA.Components.Pages.Dashboard.BaseClass
+@using MealsOnWheels.SPA.Components.Pages.Common
+@inherits DashboardBase
+<div class="dashboard_data">
+    <div class="heading_wrapper">
+        <h2 class="common_heading">Dashboard</h2>
+    </div>
+    <div class='dashboard_cards_container'>
+        <div class="heading_wrapper no_border">
+            <h2 class='common_heading'>Clients Summary</h2>
+        </div>
+        <div class='dashboard_white_card'>
+            <div class='dashboard_cards'>
+                <div class='dashboard_card_text'>
+                    <h4>@clientSummary.ActiveClients</h4>
+                    <p>Total Active Clients</p>
+                </div>
+                <div class='dashboard_card_img'>
+                    <img src="./images/active_clients.svg" alt='Client' />
+                </div>
+            </div> 
+            <div class='dashboard_cards'>
+                <div class='dashboard_card_text'>
+                    <h4>@clientSummary.ClientsJoinedToday</h4>
+                    <p>Clients Joined Today</p>
+                </div>
+                <div class='dashboard_card_img'>
+                    <img src="./images/client.svg" alt='Client' />
+                </div>
+            </div>
+            <div class='dashboard_cards'>
+                <div class='dashboard_card_text'>
+                    <h4>@clientSummary.ClientsExitedToday</h4>
+                    <p>Clients Exited Today</p>
+                </div>
+                <div class='dashboard_card_img'>
+                    <img src="./images/client_exit.svg" alt='Client' />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="dashboard_white_card_wrapper">
+
+        <div class='row'> 
+            <div class="col-12">
+                <div class="form_label_field_cont label_select_horizontal input_text_heading_container">
+                    <div class="heading_wrapper no_border">
+                        <h2 class='common_heading no_border'>Meals Summary (@today)</h2>
+                    </div>
+                    <label for="Meal Category" class="form-label">Kitchen <span class='mandatory_label'>*</span></label>
+                    <select class="form-select" aria-label="Default select example" @oninput="HandleKitchenSelection">
+                        <option disabled selected>Select Kitchen </option>
+                        @foreach (var kitchen in kitchenDataList)
+                        {
+                            <option value="@kitchen.KitId">@kitchen.KitName</option>
+                        }
+                    </select>
+                </div>
+            </div> 
+        </div>
+
+        <div class='dashboard_cards_container dashboard_white_card_remove mb_0'>
+            <div class='dashboard_card_inner'>
+                <div class='dashboard_cards'>
+                    <div class='dashboard_card_text'>
+                        <h4>@mealSummary.StandardMealCount</h4>
+                        <p>Standard Meal</p>
+                    </div>
+                </div>
+                <div class='dashboard_cards'>
+                    <div class='dashboard_card_text'>
+                        <h4>@mealSummary.SpecialMealCount</h4>
+                        <p>Special Meal</p>
+                    </div>
+                </div>
+                <div class='dashboard_cards'>
+                    <div class='dashboard_card_text'>
+                        <h4>@mealSummary.StandardDessertCount</h4>
+                        <p>Standard Dessert</p>
+                    </div>
+                </div>
+                <div class='dashboard_cards'>
+                    <div class='dashboard_card_text'>
+                        <h4>@mealSummary.SpecialDessertCount</h4>
+                        <p>Special Dessert</p>
+                    </div>
+                </div>
+                <div class='dashboard_cards'>
+                    <div class='dashboard_card_text'>
+                        <h4>@mealSummary.FrozenSpecialMealCount</h4>
+                        <p>Frozen Special Meal</p>
+                    </div>
+                </div>
+                <div class='dashboard_cards'>
+                    <div class='dashboard_card_text'>
+                        <h4>@mealSummary.FrozenSpecialDessertCount</h4>
+                        <p>Frozen Special Dessert</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="dashboard_white_card_wrapper">
+        <div class="heading_wrapper no_border">
+            <h2 class='common_heading'>Recently Added Clients</h2>
+        </div>
+        <table class="table table-bordered common_table">
+            <thead>
+                <tr>
+                    <th scope="col">Mow ID</th>
+                    <th scope="col">First Name</th>
+                    <th scope="col">Last Name</th>
+                    <th scope="col">Address 1</th>
+                    <th scope="col">Suburb</th>
+                    <th scope="col">City</th>
+                    <th scope="col" class='w-120'>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var client in recentClients)
+                {
+                <tr>
+                    <td data-label="Mow ID">@client.UserId</td>
+                    <td data-label="First Name" >@client.FirstName</td>
+                    <td data-label="Last Name">@client.LastName</td>
+                    <td data-label="Address 1">@client.Address1</td>
+                    <td data-label="Suburb">@client.Suburb</td>
+                    <td data-label="City">@client.CityName</td>
+                    <td data-label="Actions">
+                        <div class="common_links_container">
+                            <Tooltip Title="Edit">
+                                <a class="table_action_btn" @onclick='() => EditClient(client)'>
+                                    <img src="./images/pen-solid.svg" alt="edit">
+                                </a>
+                            </Tooltip>
+                            <a class="table_action_btn ml-16" @onclick='() => ViewClient(client)'>
+                                <img src="./images/eye-solid.svg" alt="More Details">
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

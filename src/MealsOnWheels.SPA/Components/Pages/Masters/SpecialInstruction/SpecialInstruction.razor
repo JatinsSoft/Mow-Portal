@@ -1,0 +1,115 @@
+﻿@page "/specialinstruction"
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Pages.Masters.SpecialInstruction.BaseClass
+@inherits SpecialInstructionBase
+
+<CustomDialog @ref="confirmDialogRef" Message="Are you sure you want to deactivate this Special Instruction?" OnClose="@OnConfirmDelete" AlertTitle = "Confirmation"/>
+
+<section class="home-section">
+
+
+    <div class="dashboard_data">
+
+        <div class="heading_wrapper">
+            <h2 class="common_heading">Special Instruction</h2>
+            <div class="btn_switch_container">
+                <div class="common_switch_container">
+                    <div class="form-check form-switch">
+                        <label class="form-check-label" for="flexSwitchCheckDefault">Show Only Active Special Instruction</label>
+                        <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault" checked="@isActive" @onchange="ToggleActive">
+                    </div>
+                </div>
+                <div class="search_input">
+                    <img src="./images/search.svg" alt="search" class="search_icon">
+                    <input type="text"
+                    @bind="searchInput"
+                    @oninput="HandleInput"
+                    class="form-control"
+                    placeholder="Search Special Instruction"
+                    aria-describedby="basic-addon1" />
+                </div>
+                @if (isAuthorized)
+                {
+                    <button class="common_btn" @onclick="CreateSpecialInstruction">
+                        <img src="./images/plus-solid.svg" alt="plus solid">
+                        <span>
+                            Add New Special Instruction
+                        </span>
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!------ table Start -------->
+        @if (totalRecords == 0)
+        {
+            <div class="no_data_found_container">
+                <img src="images/new_no_data_found.svg" alt="" />
+                <div class="common_txt">No Data Found</div>
+            </div>
+        } else {
+            <table class="table table-bordered common_table"> 
+                        <thead>
+
+                            <tr>
+                                <th scope="col">Special Instruction </th>
+                                <th scope="col">Status</th>
+                                <th scope="col" class='w-120'>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                            @foreach (var special in specialInstructionList)
+                            {
+                                <tr>
+                                    <td data-label="Special Instruction">@special.SplInstName</td>
+                                    <td data-label="Status" class="status_txt @(special.Status?.ToLower() == StatusType.ActiveStatus.GetDescription().ToLower() ? "active_status" : "in_active_status")">@special.Status</td>
+                                    <td data-label="Actions">
+
+                                        <div class="common_links_container">
+                                            @if (isAuthorized)
+                                            {
+                                            <Tooltip Title="Edit">
+                                                <NavLink class="table_action_btn cursor_btn" @onclick="()=>Edit(special)">
+                                                    <img src="./images/pen-solid.svg" alt="edit" >
+                                                </NavLink>
+                                            </Tooltip>
+                                            }
+                                            <Tooltip Title="View">
+                                                <NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => ViewSpecialInstructorOnly(special)">
+                                                    <img src="./images/eye-solid.svg" alt="view" >
+                                                </NavLink>
+                                            </Tooltip>
+                                            @if (isAuthorized)
+                                            {
+                                            <Tooltip Title="Deactive">
+                                            <a class="table_action_btn cursor_btn ml-16 @(special.Status?.ToLower() == StatusType.ActiveStatus.GetDescription().ToLower() ? "" : "table_action_btn cursor_btn disabled_action")" @onclick="() => ShowDeleteConfirm(special.Id)">
+                                                    <img src="./images/xmark-solid.svg" alt="deactive">
+                                                </a>
+                                            </Tooltip>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+        }
+        
+        
+        <!-- <button class="primary_btn mow_common_btn">Load More</button> -->
+ 
+        <button class="secondary_btn mow_common_btn w-100" @onclick="SelectedPage" hidden="@((totalRecords <= specialInstructionList.Count))">
+            <img src="./images/spinner-solid.svg" alt="Spinner">
+            <span>
+                Show more...
+            </span>
+        </button>
+
+    </div>
+  
+
+</section>
+
+

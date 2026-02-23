@@ -1,0 +1,104 @@
+﻿@page "/role"
+@using MealsOnWheels.SPA.Components.Pages.UserManagement.BaseClass
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Pages.Pagination
+@inherits RoleBase
+
+<section class="home-section">
+    <span class='toggle toggle-Web'>
+        <i class='bx bxs-chevron-down arrow webToggle'></i>
+        <i class='bx bx-menu bx-rotate-0 bx-none bx-flip-none resToggle'></i>
+    </span>
+    <div class="home-content d-flex align-items-center justify-content-between flex-wrap">
+        <div class="Left_Sec">
+            <h1 class="text">Role Management</h1>
+        </div>
+
+        <div class="right_sec d-flex align-items-center flex-nowrap controlTop-btn small-space-right mt-0">
+            <div class="input-group me-2 search-group">
+                <span class="input-group-text rounded-0 border-0 pe-0" id="basic-addon1">
+                    <i class='bx bx-search bx-rotate-0 bx-none bx-flip-none search-icon' @onclick="SearchRole"></i>
+                </span>
+                <input type="text" class="form-control rounded-0 border-0 top-search " placeholder="Search"
+                       @oninput="@(e => SearchValue = e.Value?.ToString() ?? string.Empty)"
+                       aria-label="Search" aria-describedby="basic-addon1" @bind-value="@SearchValue" @onkeydown="HandleKeyDown">
+            </div>
+            @if (isAddPermission)
+            {
+                <a class="btn primaryfillButton rounded-0" @onclick="Create">
+                    <span class="d-flex align-items-center">
+                        <i class="bx bx-plus bx-rotate-0 bx-none bx-flip-none me-2 top-plusIcon"></i>
+                        Create Role
+                    </span>
+                </a>
+            }
+        </div>
+    </div>
+    <!------ table Start -------->
+    <div class="tableWrapper pagination-table">
+        <div class="table-responsive fixedtable">
+            <table class="table table-hover align-middle">
+                <thead class="table-light sticky-top">
+                    <tr>
+                        <th scope="col">Role Name</th>
+                        <th scope="col" class="w-80">Created Date</th>
+                        <th scope="col">Created By</th>
+                        <th scope="col" class="w-65">Status</th>
+                        <th scope="col" class="w-65">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in lstRoleData)
+                    {
+                        <tr>
+                            <td data-label="Role Name">@item.Name</td>
+                            <td data-label="Created Date">@item.CreatedOn.ToCustomDateFormat()</td>
+                            <td data-label="Created By">@item.CreatedByName</td>
+                            <td data-label="Status">
+                                @{
+                                    if (item.IsActive)
+                                    {
+                                        <span class="successText">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="errortext">Inactive</span>
+                                    }
+                                }
+                            </td>
+                            <td data-label="Action">
+                                @if (isEditPermission)
+                                {
+                                    <Tooltip Title="Edit">
+                                        <a @onclick="() => Edit(item)" class="me-1" aria-label="Edit">
+                                            <svg width="17" height="16" viewBox="0 0 17 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M15.3139 2.02986L13.9919 0.709433C13.7668 0.484522 13.4996 0.306107 13.2054 0.18438C12.9113 0.0626531 12.596 0 12.2776 0C11.9592 0 11.644 0.0626531 11.3498 0.18438C11.0557 0.306107 10.7884 0.484522 10.5634 0.709433L0.698596 10.5598C0.597409 10.6662 0.53461 10.8033 0.520119 10.9494L0.00451595 15.2627C-0.00641768 15.3557 0.00255702 15.4499 0.0308449 15.5391C0.0591327 15.6283 0.106087 15.7105 0.168595 15.7802C0.231103 15.8499 0.307736 15.9056 0.393412 15.9435C0.479088 15.9814 0.571849 16.0006 0.665545 16H0.742665L5.05918 15.4828C5.20679 15.4653 5.34419 15.3986 5.44919 15.2936L15.3139 5.45197C15.7681 4.99804 16.0232 4.3826 16.0232 3.74091C16.0232 3.09923 15.7681 2.48379 15.3139 2.02986ZM4.67799 14.2086L1.41471 14.5893L1.7959 11.3301L9.17519 3.95989L12.0573 6.83842L4.67799 14.2086ZM14.3731 4.52547L12.9915 5.90312L10.1116 3.02678L11.4976 1.64254C11.7042 1.43625 11.9844 1.32037 12.2765 1.32037C12.5687 1.32037 12.8488 1.43625 13.0554 1.64254L14.3775 2.96296C14.5843 3.16902 14.7007 3.44868 14.7012 3.74046C14.7016 4.03223 14.5859 4.31223 14.3797 4.51887L14.3731 4.52547Z" fill="#333333" />
+                                            </svg>
+                                        </a>
+                                    </Tooltip>
+                                }
+                                @if (isViewPermission)
+                                {
+                                    <Tooltip Title="View">
+                                        <a @onclick="() => View(item)" aria-label="View">
+                                            <svg width="17" height="16" viewBox="0 0 17 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path fill-rule="evenodd" clip-rule="evenodd" d="M8.01149 2C13.0187 2 15.3174 6.174 15.9036 7.454C15.9821 7.62534 16.0227 7.81157 16.0227 8C16.0227 8.18843 15.9821 8.37466 15.9036 8.546C15.3174 9.826 13.0187 14 8.01149 14C3.00426 14 0.705601 9.826 0.11942 8.54733C0.0407319 8.3758 0 8.18934 0 8.00067C0 7.81199 0.0407319 7.62553 0.11942 7.454C0.705601 6.174 3.00426 2 8.01149 2ZM1.33518 8.00733C1.8359 9.08933 3.80074 12.6667 8.01149 12.6667C12.2122 12.6667 14.1777 9.10467 14.6878 8C14.1777 6.89533 12.2122 3.33333 8.01149 3.33333C3.80074 3.33333 1.8359 6.91067 1.33518 8.00733ZM6.157 5.2286C6.70596 4.86233 7.35135 4.66683 8.01158 4.66683C8.89659 4.66789 9.74505 5.01942 10.3708 5.64431C10.9966 6.2692 11.3487 7.11643 11.3497 8.00016C11.3497 8.65943 11.154 9.3039 10.7872 9.85206C10.4204 10.4002 9.899 10.8275 9.28904 11.0798C8.67907 11.3321 8.00788 11.3981 7.36034 11.2694C6.7128 11.1408 6.118 10.8234 5.65115 10.3572C5.1843 9.89101 4.86637 9.29707 4.73756 8.65046C4.60876 8.00386 4.67487 7.33364 4.92752 6.72455C5.18018 6.11546 5.60804 5.59487 6.157 5.2286ZM6.89883 9.6631C7.2282 9.88287 7.61544 10.0002 8.01158 10.0002C8.54278 10.0002 9.05222 9.78945 9.42784 9.41438C9.80346 9.0393 10.0145 8.5306 10.0145 8.00016C10.0145 7.6046 9.89701 7.21792 9.67692 6.88902C9.45684 6.56012 9.14403 6.30378 8.77805 6.1524C8.41207 6.00103 8.00936 5.96142 7.62083 6.03859C7.23231 6.11576 6.87543 6.30624 6.59532 6.58595C6.31521 6.86565 6.12445 7.22202 6.04717 7.60998C5.96989 7.99794 6.00955 8.40008 6.16115 8.76553C6.31274 9.13098 6.56946 9.44334 6.89883 9.6631Z" fill="#333333" />
+                                            </svg>
+                                        </a>
+                                    </Tooltip>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (lstRoleData == null || lstRoleData.Count == 0)
+            {
+                <NoDataFound></NoDataFound>
+            }
+        </div>
+        <!------ table pagination start-------->
+        <Paginations PaginationInformation="Pagination" Spread="2" SelectedPage="SelectedPage" SelectedPageSize="SelectedPageSize" />
+        <!------ table pagination end-------->
+    </div>
+</section>

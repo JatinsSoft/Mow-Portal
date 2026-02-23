@@ -1,0 +1,111 @@
+﻿@page "/add-referrers/{ViewOnly:int?}"
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Pages.pagesetting.Referrer.BaseClass
+@using MealsOnWheels.SPA.Components.Pages.pagesetting.Referrer
+@inherits AddReferrersBase
+
+<CustomDialog @ref="confirmDialogRef" Message="Are you sure you want to cancel changes?" OnClose="@OnBackConfirmed" />
+<CustomDialog @ref="confirmationDialog" Message=@ToastMessagesList.ReferrerUpdated.GetDescription() AlertTitle="Confirmation" OnlyOkayRequired="true" OnClose="GoBack" />
+
+<EditForm Model="@referrerRequestData" class="common_body" FormName="add-referrers" OnValidSubmit="Save">
+    <div class="common_form_container">
+
+
+        <div class="heading_wrapper">
+			@if (SaveEditButton == Operation.Create)
+			{
+				<h2 class="common_heading">New Referral Source</h2>
+
+			}
+			else if (SaveEditButton == Operation.Edit)
+			{
+				<h2 class="common_heading">Edit Referral Source</h2>
+			}
+			else
+			{
+				<h2 class="common_heading">Referral Source Details</h2>
+			}
+            
+            @if (referrerViewOnly)
+            {
+                <div class='form_button_container'>
+                    <button type="button" class="secondary_btn common_btn" @onclick="GoBack">Back</button>
+                    <button type="button" class="secondary_btn common_btn" @onclick='EditModeActive'>Edit</button>
+                </div>
+            }
+        </div>
+
+        <FluentValidationValidator />
+
+
+
+        <div class="row">
+            <br />
+            <div class="col-xl-4 col-md-6 col-12">
+                <div class="form_label_field_cont">
+                    <label for="ReferrerID" class="form-label">Referrer Id</label>
+                    <InputNumber class="form-control" @bind-Value="referrerRequestData.ReferrerId" id="ReferrerId" placeholder='Referrer Id' readonly />                  
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-6 col-12">
+                <div class="form_label_field_cont">
+                    <label for="ReferrerName" class="form-label">Referrer Name<span class='mandatory_label'>*</span></label>
+                    <InputText class="form-control" @bind-Value="referrerRequestData.ReferrerName" id="ReferrerName" maxlength="128" placeholder='Referrer Name' readonly="@referrerViewOnly" />
+                    <ValidationMessage For="@(() => referrerRequestData!.ReferrerName)" class="errortext" />
+
+                </div>
+            </div>
+            @if (SaveEditButton == Operation.Edit || SaveEditButton == Operation.View){
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="ReferrerCreatedOn" class="form-label">Referrer Source Creation Date<span class='mandatory_label'>*</span></label>
+                        <input class="form-control" id="CreatedDate" readonly
+                               value="@(referrerRequestData.CreatedOn.ToString("dd MMM, yyyy") ?? "")" />
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <div class="form_container radio_form_container">
+                            <label for="referralStatus" class="form-label">Referrer Status <span class="mandatory_label">*</span></label>
+                            <div class="common_radio_container d-flex flex-wrap gap-1" readonly="@referrerViewOnly">
+                                <div class="form-check d-flex align-items-center gap-1">
+                                    <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault1"
+                                    value="Active"
+                                    @onchange="(e) => referrerRequestData.Status = e.Value?.ToString()"
+                                           checked="@(referrerRequestData.Status == "Active")" disabled="@referrerViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="flexRadioDefault1">
+                                        Active
+                                    </label>
+                                </div>
+                                <div class="form-check d-flex align-items-center gap-1">
+                                    <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault2"
+                                    value="Inactive"
+                                    @onchange="(e) => referrerRequestData.Status = e.Value?.ToString()"
+                                           checked="@(referrerRequestData.Status == "Inactive")" disabled="@referrerViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="flexRadioDefault2">
+                                        Inactive
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            } 
+        </div>
+
+
+    </div>
+            @if(SaveEditButton != Operation.View)
+            {
+                  <div class='form_button_container @actionButtonVisibleCss'>
+                    <button type="button" class="secondary_btn common_btn" @onclick="BackConfirmation">Cancel</button>
+                    <button type="submit" class="primary_btn common_btn" disabled="@referrerViewOnly">Save Referral Source</button>
+                </div>
+            }
+
+</EditForm>
+
+

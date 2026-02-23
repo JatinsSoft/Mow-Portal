@@ -1,0 +1,129 @@
+﻿@page "/traylist"
+@using MealsOnWheels.SPA.Components.Pages.Reports.TrayList
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using BlazorBootstrap
+@inherits TrayListBase
+<CustomDialog @ref="confirmReportDialog" Message=@confirmMessage OnlyOkayRequired="true" AlertTitle=@confirmTitle />
+
+<div class="dashboard_data">
+    <div class="heading_wrapper">
+        <h2 class="common_heading">Tray List Report</h2>
+        <div class='report_links'>
+
+            <NavLink @onclick='()=>GenerateReport()' class='back_link blue_link'>
+                <img src='./images/new_download_icon.svg' alt='Download Report' />
+                Download Report
+            </NavLink>
+        </div>
+    </div>
+    <div class='common_form_container m-0'>
+        <div class='row'>
+            <div class="col-xl-4 col-md-6 col-12">
+                <div class="form_label_field_cont">
+                    <label for="Kitchen" class="form-label">Kitchen <span class='mandatory_label'>*</span></label>
+                    <select class="form-select" aria-label="Default select example" @onchange="OnChangedKitchen" placeholder="Select Kitchen Association">
+                        <option selected value="0">Select Kitchen Name</option>
+                        @foreach (var user in itemKitchen)
+                        {
+                            if (kitchenData.KitName == user.KitName)
+                            {
+                                <option value="@user.Id" selected="@user.Id">@user.KitName</option>
+                            }
+                            else
+                            {
+                                <option value="@user.Id">@user.KitName</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-6 col-12">
+                <div class="form_label_field_cont">
+                    <label for="Type" class="form-label">Type <span class='mandatory_label'>*</span></label>
+                    <select class="form-select" aria-label="Default select example" @onchange="OnReportTypeChanged">
+                        <option selected value="">Select Type</option>
+                        <option value="Today">Today</option>
+                        <option value="Tomorrow">Tomorrow</option>
+                        <option value="Month">Month</option>
+                        <option value="Custom">Custom</option>
+                    </select>
+                </div>
+            </div>
+            @if (selectedReportType == TrayListDate.Custom)
+            {
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="form_label_field_cont">
+                                    <label for="Dateofbirth" class="form-label">From</label>
+                                    <DateInput TValue="DateOnly?" @bind-Value="@StartDateOnly" Placeholder="From" class="form-control-sm" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form_label_field_cont">
+                                    <label for="Dateofbirth" class="form-label">To</label>
+                                    <DateInput TValue="DateOnly?"
+                                    Value="@EndDateOnly"
+                                    ValueChanged="OnEndDateOnlyChanged"
+                                    ValueExpression="@(() => EndDateOnly)"
+                                    AllowClear="true"
+                                    Placeholder="To"
+                                    class="form-control-sm" />
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (selectedReportType == TrayListDate.Month)
+            {
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="customdate" class="form-label">Select Month </label>
+                        <div class="mb-3">
+                            <div class='col-xl-4 col-md-6 col-12'>
+                                <div class="form_label_field_cont">
+                                    <div class="mb-3">
+                                        <InputDate Type="InputDateType.Month" class="form-control w-100" @bind-Value="@startDate" />
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@code {
+
+
+    protected string StartDateValidationMessage = "";
+    protected string StartDateMessageClass = "";
+
+    protected string EndDateValidationMessage = "";
+    protected string EndDateMessageClass = "";
+
+
+    private void OnReportTypeChanged(ChangeEventArgs e)
+    {
+        if (Enum.TryParse<TrayListDate>(e.Value?.ToString(), out var reportType))
+        {
+            selectedReportType = reportType;
+        }
+        if (selectedReportType == TrayListDate.Custom)
+        {
+            StartDateOnly = DateOnly.FromDateTime(DateTime.Today);
+            EndDateOnly = DateOnly.FromDateTime(DateTime.Today); 
+        }
+        if (selectedReportType == TrayListDate.Month)
+        {
+            startDate = DateTime.Today;
+        }
+        StateHasChanged();
+    }
+   
+}

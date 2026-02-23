@@ -1,0 +1,135 @@
+﻿@page "/add-mealprice/{ViewOnly:int?}"
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Models.Masters.MealPrice
+@using MealsOnWheels.SPA.Components.Pages.Masters.MealPrice.BaseClass
+@inherits AddMealPriceBase
+
+<CustomDialog @ref="ConfirmDialogRef"
+			  Message="@ConfirmMessage"
+			  AlertTitle="Confirmation"
+			  OnClose="@OnBackConfirmed" />
+<CustomDialog @ref="confirmationDialog" Message=@ToastMessagesList.MealPriceUpdated.GetDescription() AlertTitle="Confirmation" OnlyOkayRequired="true" OnClose="GoBack" />
+
+<EditForm Model="@mealPriceRequestData"
+		  class="common_body"
+		  FormName="add-mealprice"
+		  OnValidSubmit="Save">
+
+	<div class="common_form_container">
+
+		<div class="heading_wrapper">
+			@if (SaveEditButton == Operation.Create)
+			{
+				<h2 class="common_heading">New Meal Price</h2>
+			}
+			else if (SaveEditButton == Operation.Edit)
+			{
+				<h2 class="common_heading">Edit Meal Price</h2>
+			}
+			else
+			{
+				<h2 class="common_heading">Meal Price Details</h2>
+			}
+
+			@if (mealPriceViewOnly)
+			{
+				<div class='form_button_container'>
+					<button type="button" class="secondary_btn common_btn" @onclick="GoBack">Back</button>
+					<button type="button" class="secondary_btn common_btn" @onclick='EditModeActive'>Edit</button>
+				</div>
+			}
+		</div>
+
+		<FluentValidationValidator />
+
+		<div class="row">
+
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label class="form-label">District <span class='mandatory_label'>*</span></label>
+					<select class="form-select"
+							@bind="mealPriceRequestData.MowDhbId"
+							@bind:after="OnChangedDhb"
+							disabled="@mealPriceViewOnly">
+						<option value="0">Select District</option>
+						@foreach (var dhb in dhbList)
+						{
+							<option value="@dhb.Id">@dhb.DhbName</option>
+						}
+					</select>
+
+					<ValidationMessage For="@(() => mealPriceRequestData.District)" class="errortext" />
+				</div>
+			</div>
+
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label class="form-label">Kitchen <span class='mandatory_label'>*</span></label>
+					<select class="form-select"
+							@bind="mealPriceRequestData.MowKitchenId"
+							@bind:after="KitchenChangedWrapper"
+							disabled="@mealPriceViewOnly">
+						<option value="0">Select Kitchen</option>
+						@foreach (var k in kitchenList)
+						{
+							<option value="@k.Id">@k.KitName</option>
+						}
+					</select>
+					<ValidationMessage For="@(() => mealPriceRequestData.MowKitchenId)" class="errortext" />
+
+				</div>
+			</div>
+
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label class="form-label">Cost Centre <span class='mandatory_label'>*</span></label>
+
+					<InputText class="form-control"
+							   @bind-Value="mealPriceRequestData.CostCentre"
+							   disabled="true" />
+				</div>
+			</div>
+
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label class="form-label">Unit Selling Price <span class='mandatory_label'>*</span></label>
+
+					<InputNumber class="form-control"
+								 @bind-Value="mealPriceRequestData.UnitSellingPrice"
+								 @oninput="ValidatePrice"
+								 disabled="@mealPriceViewOnly"
+								 placeholder="0.00" />
+					@if (!string.IsNullOrEmpty(priceValidationMessage))
+					{
+						<span class="errortext">@priceValidationMessage</span>
+					}
+				</div>
+			</div>
+
+			@if (SaveEditButton == Operation.Edit || SaveEditButton == Operation.View)
+			{
+				<div class="col-xl-4 col-md-6 col-12">
+					<div class="form_label_field_cont">
+						<label class="form-label">Created On</label>
+						<input class="form-control"
+							   value="@mealPriceRequestData.CreateDate?.ToString("dd MMM, yyyy")"
+							   readonly />
+					</div>
+				</div>
+			}
+
+
+
+		</div>
+
+	</div>
+
+	@if (SaveEditButton != Operation.View)
+	{
+		<div class='form_button_container @actionButtonVisibleCss'>
+			<button type="button" class="secondary_btn common_btn" @onclick="BackConfirmation">Cancel</button>
+			<button type="submit" class="primary_btn common_btn" disabled="@mealPriceViewOnly">Save Meal Price</button>
+		</div>
+	}
+
+</EditForm>

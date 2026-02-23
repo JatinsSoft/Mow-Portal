@@ -1,0 +1,112 @@
+﻿@page "/mealprice"
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Pages.Masters.MealPrice.BaseClass
+@using MealsOnWheels.SPA.Components.Models.Masters.MealPrice
+
+@inherits MealPriceBase
+
+<section class="home-section">
+	<CustomDialog @ref="confirmDialogRef" Message="Are you sure you want to delete this?" OnClose="@OnConfirmDelete" />
+
+	<div class="dashboard_data">
+		<div class="heading_wrapper">
+			<h2 class="common_heading">Meal Price</h2>
+
+			<div class="btn_switch_container">
+				<div class="common_switch_container">
+					@* As per BA review they want to keep the code but they need to check with client for same 17/11 *@
+
+					@* <div class="form-check form-switch">
+						<label class="form-check-label" for="flexSwitchCheckDefault">Show Only Active Meal Price</label>
+						<input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault" checked="@isActive" @onchange="ToggleActive">
+					</div> *@
+				</div>
+				<div class="search_input">
+					<img src="./images/search.svg" class="search_icon" />
+					<input type="text"
+						   @bind="searchInput"
+						   @oninput="HandleInput"
+						   class="form-control"
+						   placeholder="Search Meal Price" />
+				</div>
+
+				@if (isAuthorized)
+				{
+					<button class="common_btn" @onclick="CreateMealPrice">
+						<img src="./images/plus-solid.svg" />
+						<span>Add New Meal Price</span>
+					</button>
+				}
+			</div>
+		</div>
+
+		@if (totalRecords == 0)
+		{
+			<div class="no_data_found_container">
+				<img src="images/new_no_data_found.svg" />
+				<div class="common_txt">No Data Found</div>
+			</div>
+		}
+		else
+		{
+			<table class="table table-bordered common_table">
+				<thead>
+					<tr>
+						<th>District</th>
+						<th>Kitchen</th>
+						<th>Cost Centre</th>
+						<th>Unit Selling Price</th>
+						<th class="w-120">Actions</th>
+					</tr>
+				</thead>
+
+				<tbody>
+					@foreach (var mealPrice in mealPriceDataList)
+					{
+						<tr>
+							<td data-label="District">@mealPrice.District</td>
+							<td data-label="Kitchen">@mealPrice.Kitchen</td>
+							<td data-label="CostCentre">@mealPrice.CostCentre</td>
+							<td data-label="UnitSellingPrice">@mealPrice.UnitSellingPrice.ToString("0.00")</td>
+
+							<td data-label="Actions">
+								<div class="common_links_container">
+									@if (isAuthorized)
+									{
+										<Tooltip Title="Edit">
+											<NavLink class="table_action_btn cursor_btn" @onclick="()=>Edit(mealPrice)">
+												<img src="./images/pen-solid.svg" alt="edit">
+											</NavLink>
+										</Tooltip>
+									}
+
+									<Tooltip Title="View">
+										<NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => ViewMealPriceOnly(mealPrice)">
+											<img src="./images/eye-solid.svg" alt="view">
+										</NavLink>
+									</Tooltip>
+									
+									@if (isAuthorized)
+									{
+										<Tooltip Title="Delete">
+											<NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => ShowDeleteConfirm(mealPrice.MowKitchenId)">
+												<img src="./images/trash-alt-solid.svg" alt="delete">
+											</NavLink>
+										</Tooltip>
+									}
+								</div>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		}
+
+		<button class="secondary_btn mow_common_btn w-100"
+				@onclick="SelectedPage"
+				hidden="@((totalRecords <= mealPriceDataList.Count))">
+			<img src="./images/spinner-solid.svg" />
+			<span>Show more...</span>
+		</button>
+	</div>
+</section>

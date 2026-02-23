@@ -1,0 +1,122 @@
+﻿@page "/add-route/{ViewOnly:int?}"
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Pages.Masters.Routes.BaseClass
+@inherits AddRoutesBase
+ <CustomDialog @ref="confirmDialogRef" Message="Are you sure you want to cancel changes?" OnClose="@OnBackConfirmed" />
+ <CustomDialog @ref="confirmationDialog" Message=@ToastMessagesList.RouteINfo.GetDescription() AlertTitle="Information" OnlyOkayRequired="true" OnClose="GoBack" />
+
+<EditForm Model="@routeData" class="common_body" FormName="add-route" OnValidSubmit="Save">
+        <div class="common_form_container">
+            <div class="heading_wrapper">
+                <h2 class="common_heading">@SaveEditButton New Route</h2>
+            @if (routeViewOnly)
+            {
+                <div class='form_button_container'>
+                    <button type="button" class="secondary_btn common_btn" @onclick="GoBack">Back</button>
+                    <button type="button" class="secondary_btn common_btn" @onclick='() => EditModeActive()'>Edit</button>
+                </div>
+            }
+            </div>
+        <FluentValidationValidator />
+            <div class="row">
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="routeId" class="form-label">Route ID</label>
+                    <InputNumber class="form-control rounded-0" @bind-Value="@routeData!.RouteId" placeholder="Route Id" readonly />
+                    </div>
+                </div>
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="routeName" class="form-label">Route Name <span class='mandatory_label'>*</span></label>
+                        <InputText class="form-control rounded-0" @bind-Value="@routeData!.RouteName" placeholder="Enter Routes Name" readonly="@routeViewOnly" />
+                    <ValidationMessage For="@(() => routeData!.RouteName)" class="errortext" />
+                    </div>
+                </div>
+            <div class="col-xl-4 col-md-6 col-12">
+                <div class="form_label_field_cont">
+                    <label for="KitchenName" class="form-label">Kitchen Name <span class='mandatory_label'>*</span></label>
+                    <select class="form-select" @bind="routeData.KitchenId" disabled="@routeViewOnly">
+                        <option value="">Select Kitchen Name</option>
+                        @foreach (var user in itemKitchen)
+                        {
+                            <option value="@user.Id">@user.KitName</option>
+                        }
+                    </select>
+
+                    <ValidationMessage For="@(() => routeData!.KitchenId)" class="errortext" />
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-6 col-12">
+                <div class="form_label_field_cont">
+                    <label for="DriverAssociation" class="form-label">Driver Association <span class='mandatory_label'>*</span></label>
+                    <select class="form-select" @bind="routeData.DriverAssciationId" disabled="@routeViewOnly">
+                        <option value="">Select Driver Association</option>
+                        @foreach (var user in itemsDriver)
+                        {
+                            <option value="@user.Id">@user.Name</option>
+                        }
+                    </select>
+
+
+                    <ValidationMessage For="@(() => routeData!.DriverAssciationId)" class="errortext" />
+                </div>
+            </div>
+
+
+                   @if (SaveEditButton == Operation.Edit || SaveEditButton == Operation.View)
+                
+                {
+                <div class="col-xl-4 col-md-6 col-4">
+                    <div class="form_label_field_cont">
+                        <label for="CreatedOn" class="form-label">Route Creation Date</label>
+                        <input class="form-control" id="CreatedDate" readonly
+                               value="@(routeData!.CreatedDate?.ToString("dd MMM, yyyy") ?? "")" />
+                    </div>
+                </div>
+
+            }
+                @if (SaveEditButton == Operation.Edit || SaveEditButton == Operation.View)
+                {
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <div class="form_container radio_form_container">
+                            <label for="DriverAssociationStatus" class="form-label">Route Status <span class="mandatory_label">*</span></label>
+                            <div class="common_radio_container d-flex flex-wrap gap-1" readonly="@routeViewOnly">
+                                <div class="form-check d-flex align-items-center gap-1">
+                                    <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault1"
+                                           value="Active"
+                                           @onchange="(e) => routeData.Status = e.Value?.ToString()"
+                                           checked="@(routeData.Status == "Active")" disabled="@routeViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="flexRadioDefault1">
+                                        Active
+                                    </label>
+                                </div>
+                                <div class="form-check d-flex align-items-center gap-1">
+                                    <input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault2"
+                                           value="Inactive"
+                                           @onchange="(e) => routeData.Status = e.Value?.ToString()"
+                                           checked="@(routeData.Status == "Inactive")" disabled="@routeViewOnly">
+                                    <label class="form-check-label mb-0 mt-1" for="flexRadioDefault2">
+                                        Inactive
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+        @if (SaveEditButton != Operation.View)
+        {
+
+            <div class='form_button_container @actionButtonVisibleCss'>
+            <button type="button" class="secondary_btn common_btn" @onclick="BackConfirmation">Cancel</button>
+            <button type="submit" class="primary_btn common_btn" disabled="@routeViewOnly">Save Route</button>
+
+            </div>
+
+        }
+      
+  
+</EditForm>

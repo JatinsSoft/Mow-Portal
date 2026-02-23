@@ -1,0 +1,51 @@
+﻿@page "/LoginXYZ"
+@inherits CommonLayoutComponentBase
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0 maximum-scale=1.0;">
+     
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css' rel='stylesheet'>
+    <link href="_content/Blazor.Bootstrap/blazor.bootstrap.css" rel="stylesheet" />
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/main.css" rel="stylesheet" />
+    <script src="/js/common.js"></script>
+    <title>MOW : Login</title>
+</head>
+<body>
+    <div class="login_page_container">
+        <div class='login_page_left'>
+            <img src="./images/login_left.png" alt="Login" />
+        </div>
+        <div class='login_page_right common_form_container mb-0'>
+            <div  class='login_logo_container'>
+                <img src="./images/login_compass_logo.svg" alt="Logo" class="login_logo" />
+            </div>
+            <div class="form_label_field_cont">
+                <label for="Email" class="form-label">Email <span class='mandatory_label'>*</span></label>
+                <input type="text" class="form-control" id="Email" placeholder='Email'>
+            </div>
+            <div class="form_label_field_cont">
+                <label for="password" class="form-label">Password <span class='mandatory_label'>*</span></label>
+                <div class="input_password_container">
+                    <input type="password" class="form-control" id="password" placeholder='Password'>
+                    <img src="./images/eye-solid.svg" alt="eye icon" />
+                </div>
+            </div>
+            <button type="submit" class="primary_btn common_btn">Login</button>
+            <a href="#" class="blue_link ">Forgot Password</a>
+        </div>
+    </div>
+    <div class="toast-body">
+        <Toasts class="p-3" AutoHide="true" Delay="2000" Placement="ToastsPlacement.TopCenter" />
+    </div>
+
+    <script src="/js/popper.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+﻿@page "/district"
+@using MealsOnWheels.SPA.Components.Pages.Pagination
+@using MealsOnWheels.SPA.Components.Pages.Masters.Dhb.BaseClass
+@inherits DhbBase
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Pages.Masters.Dhb
+<CustomDialog @ref="confirmDialogRef" Message="Are you sure you want to deactivate this District?" OnClose="@OnConfirmDelete" AlertTitle = "Confirmation"/>
+<section class="home-section">
+    <div class="dashboard_data">
+
+        <div class="heading_wrapper">
+            <h2 class="common_heading">District</h2>
+            <div class="btn_switch_container">
+                <div class="common_switch_container">
+                    <div class="form-check form-switch">
+                        <label class="form-check-label" for="flexSwitchCheckDefault">Show Only Active District</label>
+                        <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault" checked="@isActive" @onchange="ToggleActive">
+                    </div>
+                </div>
+                <div class="search_input">
+                    <img src="./images/search.svg" alt="search" class="search_icon">
+                    <input type="text"
+                    @oninput="HandleInput" @onkeydown="HandleKeyDown"
+                    class="form-control"
+                           placeholder="Search District Name"
+                    aria-describedby="basic-addon1" />
+                </div>
+                @if (isAuthorized)
+                {
+                    <button class="common_btn" @onclick="CreateDhb">
+                        <img src="./images/plus-solid.svg" alt="plus solid">
+                        <span>
+                            Add New District
+                        </span>
+                    </button>
+                }
+
+            </div>
+        </div>
+
+        <!------ table Start -------->
+        @if (totalRecords == 0)
+	    {
+		    <div class="no_data_found_container">
+			    <img src="images/new_no_data_found.svg" alt="" />
+			    <div class="common_txt">No Data Found</div>
+		    </div>
+	    } else{
+            <table class="table table-bordered common_table"> 
+            <thead>
+
+                <tr>
+                        <th scope="col">District Name </th>
+                    <th scope="col">Email </th>
+                    <th scope="col">Phone Number</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Location</th>
+                    <th scope="col" class='w-120'>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                @foreach (var dhb in dhbDataList)
+                {
+                    <tr>
+                            <td data-label="District Name">@dhb.DhbName</td>
+                        <td data-label="Email">@dhb.EmailId</td>
+                        <td data-label="Contact">@dhb.PrimaryCno</td>
+                        <td data-label="Status" class="status_txt @(dhb.Status?.ToLower() == StatusType.ActiveStatus.GetDescription().ToLower() ? "active_status" : "in_active_status")">@dhb.Status</td>
+                        <td data-label="Location">@dhb.CityName</td>
+                        <td data-label="Actions">
+
+                            <div class="common_links_container">
+                                <Tooltip Title="Edit">
+                                    @if (isAuthorized)
+                                     {
+                                         <NavLink class="table_action_btn cursor_btn" @onclick="()=>Edit(dhb)">
+                                             <img src="./images/pen-solid.svg" alt="edit" >
+                                         </NavLink>
+                                     }
+                                </Tooltip>
+                                <Tooltip Title="View">
+                                    <NavLink class="table_action_btn cursor_btn ml-16" @onclick="() => ViewDHBOnly(dhb)">
+                                        <img src="./images/eye-solid.svg" alt="deactive" >
+                                    </NavLink>
+                                </Tooltip>
+                                <Tooltip Title="Deactive">
+                                  @if (isAuthorized)
+                                  {
+                                            <a class="table_action_btn cursor_btn ml-16 @(dhb.Status?.ToLower() == StatusType.ActiveStatus.GetDescription().ToLower() ? "" : "table_action_btn cursor_btn disabled_action")"
+                                            @onclick="() => ShowDeleteConfirm(dhb.Id)">
+                                          <img src="./images/xmark-solid.svg" alt="deactive">
+                                      </a>
+                                  }
+                                </Tooltip>
+                            </div>
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+        }
+        <!-- <button class="primary_btn mow_common_btn">Load More</button> -->
+
+        <button class="secondary_btn mow_common_btn w-100" @onclick="SelectedPage" hidden="@((totalRecords <= dhbDataList.Count))">
+            <img src="./images/spinner-solid.svg" alt="Spinner">
+            <span>
+                Show more...
+            </span>
+        </button>
+    </div>
+  
+
+</section>
+
+

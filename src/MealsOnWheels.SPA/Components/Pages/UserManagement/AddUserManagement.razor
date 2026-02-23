@@ -1,0 +1,193 @@
+﻿@page "/add-usermanagement/{ViewOnly:int?}"
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Pages.UserManagement.BaseClass
+@inherits AddUserManagementBase
+<EditForm Model="@userData" class="common_body" FormName="add-user">
+		<div class="common_form_container">
+			<div class="heading_wrapper">
+				<h2 class="common_heading">@GetUserHeading()</h2>
+				@if (userViewOnly)
+				{
+					<div class='form_button_container'>
+						<button type="button" class="secondary_btn common_btn" @onclick="GoBack">Back</button>
+						<button class="secondary_btn common_btn" @onclick='() => EditUser(userData)'>Edit</button>
+					</div>
+				}
+			</div>
+			<FluentValidationValidator />
+			<div class="row">
+			<CustomDialog @ref="confirmDialogRef" Message=@ToastMessagesList.CancelConfirmation.GetDescription() OnClose="@OnBackConfirmed" AlertTitle="Confirmation" />
+			<CustomDialog @ref="confirmationDialog" Message=@ToastMessagesList.UserEditSuccess.GetDescription() AlertTitle="Information" OnlyOkayRequired="true" OnClose="GoBack" />
+				<div class="col-xl-4 col-md-6 col-12">
+					<div class="form_label_field_cont">
+						<label for="userId" class="form-label">User ID</label>
+						<input type="text" class="form-control" id="userId" @bind-value="@userData.UserId" placeholder='User ID' readonly>
+					</div>
+				</div>
+				<div class="col-xl-4 col-md-6 col-12">
+					<div class="form_label_field_cont">
+						<label for="fullName" class="form-label">Full Name <span class='mandatory_label'>*</span></label>
+						<input type="text" class="form-control" @bind-value="@userData.FullName" id="fullName" placeholder='Full Name' maxlength="50" readonly="@userViewOnly">
+						<ValidationMessage For="@(() => userData.FullName)" class="errortext" />
+					</div>
+				</div>
+				<div class="col-xl-4 col-md-6 col-12">
+					<div class="form_label_field_cont">
+						<label for="Email" class="form-label">Email <span class='mandatory_label'>*</span></label>
+						<InputText class="form-control" @bind-value="@userData.Email" id="Email" placeholder='Email' maxlength="128" readonly="@userViewOnly" />
+						<ValidationMessage For="@(() => userData.Email)" class="errortext" />
+					</div>
+				</div>
+				<div class="col-xl-4 col-md-6 col-12">
+					<div class="form_label_field_cont">
+						<label for="Password" class="form-label">Password <span class='mandatory_label'>*</span></label>
+					<input type = "@(applicationId == 0 ? "text" : "password")" class="form-control" @bind ="userData.Password" id="Password" placeholder='Password' maxlength="200" readonly="@((applicationId != 0) ? true : null)" />
+						<ValidationMessage For="@(() => userData.Password)" class="errortext" />
+					</div>
+				</div>
+
+				<div class="col-xl-4 col-md-6 col-12">
+					<div class="form_label_field_cont">
+						<label for="usertype" class="form-label">User Type <span class='mandatory_label'>*</span></label>
+						@if (userViewOnly)
+						{
+							<input type="text" class="form-control" value="@userData.Role" readonly />
+						}
+						else
+						{
+							<select class="form-select" aria-label="User Type" @onchange="OnChangedRole" disabled="@userViewOnly">
+							<option value="" selected disabled>Select a User Type</option>
+								@foreach (var role in roleDataList)
+								{
+									if (userData.RoleId == role.RoleId)
+									{
+										<option value="@role.RoleId" selected="@role.RoleId">@role.Name</option>
+									}
+									else
+									{
+										<option value="@role.RoleId">@role.Name</option>
+									}
+								}
+							</select>
+						}
+						<ValidationMessage For="@(() => userData.RoleId)" class="errortext" />
+					</div>
+				</div>
+			<div class="col-xl-4 col-md-6 col-12">
+				<div class="form_label_field_cont">
+					<label for="SSOEmail" class="form-label">SSO Email </label>
+					<InputText class="form-control" @bind-value="@userData.SsoEmail" id="SSOEmail" placeholder='SSOEmail' maxlength="128" />
+					<ValidationMessage For="@(() => userData.SsoEmail)" class="errortext" />
+				</div>
+			</div>
+				@if (userViewOnly || userData.Id > 0)
+				{
+					<div class="col-xl-4 col-md-6 col-12">
+						<div class="form_label_field_cont">
+							<label for="UserCreationDate" class="form-label">User Creation Date <span class='mandatory_label'>*</span></label>
+							<input type="text" class="form-control" value="@userData.CreationDate?.ToString("dd MMM, yyyy")" id="UserCreationDate" placeholder='User Creation Date' readonly>
+						</div>
+					</div>
+				}
+				@if (applicationId != 0)
+				{
+					<div class="col-xl-4 col-md-6 col-12">
+						<div class="form_label_field_cont">
+							<div class="form_container radio_form_container">
+								<label for="userstatus" class="form-label">User  Status Active?<span class="mandatory_label">*</span></label>
+							<div class="common_radio_container d-flex flex-wrap gap-1" readonly="@userViewOnly">
+								<div class="form-check d-flex align-items-center gap-1">
+										<input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault1"
+											   value="true" @onchange="(e) => userData.IsActive = true"
+											   checked="@(userData.IsActive == true)" disabled="@userViewOnly">
+									<label class="form-check-label mb-0 mt-1" for="flexRadioDefault1">
+											Yes
+										</label>
+									</div>
+								<div class="form-check d-flex align-items-center gap-1">
+										<input class="form-check-input" type="radio" name="flexRadioDefault" id="flexRadioDefault2"
+											   value="false" @onchange="(e) => userData.IsActive = false"
+											   checked="@(userData.IsActive == false)" disabled="@userViewOnly">
+									<label class="form-check-label mb-0 mt-1" for="flexRadioDefault2">
+											No
+										</label>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				}
+			</div>
+		</div>
+		@if (!userViewOnly)
+		{
+			<div class='form_button_container'>
+				<button type="submit" class="secondary_btn common_btn" @onclick="BackConfirmation">Cancel</button>
+				<button type="submit" class="primary_btn common_btn" @onclick="Save">Save User</button>
+				@if (!userViewOnly && applicationId > 0)
+				{
+					<button type="submit" class="primary_btn common_btn" @onclick="ShowPasswordModal">Change Password</button>
+				}
+			</div>
+		}
+		@if (showPasswordModal)
+		{
+			<div class="custom_dialog  modal-overlay">
+				<div class='custom_dialog_container'>
+					<div class='custom_dialog_container_content'>
+						<h3 class='common_heading'>Change Password</h3>
+					</div>
+					<div class="change_password_parent">
+						<div class="form_label_field_cont">
+						<label for="newpassword" class="form-label">New Password <span class='mandatory_label'>*</span></label>
+							<div class="input_password_container">
+								<input type="@(showNewPassword ? "text" : "password")" class="form-control" id="newpassword" placeholder="Enter New Password" maxlength="200" @bind="newPassword">
+								<img src="@(showNewPassword ? "./images/eye-slash-solid.svg" : "./images/eye-solid.svg")" alt="toggle password visibility" class="eye-icon" @onclick="ToggleNewPasswordVisibility" />
+							</div>
+							@if (!string.IsNullOrWhiteSpace(passwordErrorMessage))
+							{
+								<div class="errortext">@passwordErrorMessage</div>
+							}
+						</div>
+						<div class="form_label_field_cont">
+						<label for="ConfirmPassword" class="form-label">Confirm Password <span class='mandatory_label'>*</span></label>
+							<div class="input_password_container">
+							<input type="@(showConfirmPassword ? "text" : "password")" class="form-control" id="ConfirmPassword" placeholder="Confirm Password" maxlength="200" @bind="confirmPassword">
+								<img src="@(showConfirmPassword ? "./images/eye-slash-solid.svg" : "./images/eye-solid.svg")" alt="toggle password visibility" class="eye-icon" @onclick="ToggleConfirmPasswordVisibility" />
+							</div>
+							@if (!string.IsNullOrWhiteSpace(confirmPasswordErrorMessage))
+							{
+								<div class="errortext">@confirmPasswordErrorMessage</div>
+							}
+						</div>
+					</div>
+					<div class='popup_form_button_container'>
+						<button type="submit" class="primary_btn common_btn" @onclick="ChangePassword">Change</button>
+						<button type="submit" class="secondary_btn common_btn" @onclick="CancelPasswordChange">Cancel</button>
+					</div>
+				</div>
+			</div>
+		}
+</EditForm>
+@code {
+	private string GetUserHeading()
+	{
+		if (userViewOnly)
+		{
+			return "User Details";
+		}
+		return userData!.Id > 0 ? "Edit User" : "New User";
+	}
+	private bool showNewPassword = false;
+	private bool showConfirmPassword = false;
+
+	private void ToggleNewPasswordVisibility()
+	{
+		showNewPassword = !showNewPassword;
+	}
+
+	private void ToggleConfirmPasswordVisibility()
+	{
+		showConfirmPassword = !showConfirmPassword;
+	}
+}

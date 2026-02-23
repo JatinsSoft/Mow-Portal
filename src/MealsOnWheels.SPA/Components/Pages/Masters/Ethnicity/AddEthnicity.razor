@@ -1,0 +1,72 @@
+﻿@page "/add-ethnicity/{ViewOnly:int?}"
+@using MealsOnWheels.SPA.Components.Pages.Common
+@using MealsOnWheels.SPA.Components.Pages.Masters.Ethnicity.BaseClass
+@inherits AddEthnicityBase
+<CustomDialog @ref="confirmDialogRef" Message="Are you sure you want to cancel changes?" OnClose="@OnBackConfirmed" />
+<CustomDialog @ref="confirmationDialog" Message=@ToastMessagesList.EthnicityUpdated.GetDescription() AlertTitle="Confirmation" OnlyOkayRequired="true" OnClose="GoBack" />
+
+
+<EditForm Model="@ethnicityRequestData" class="common_body" FormName="add-ethnicity" OnValidSubmit="Save">
+    <div class="common_form_container">
+            <div class="heading_wrapper">
+                @if (SaveEditButton == Operation.Create)
+                {
+                <h2 class="common_heading">New Ethnicity</h2>
+                }
+                else if (SaveEditButton == Operation.Edit)
+                {
+                    <h2 class="common_heading">Edit Ethnicity</h2>
+                }
+                else
+                {
+                    <h2 class="common_heading">Ethnicity Details</h2>
+                }
+
+                @if (ethencityViewOnly)
+                {
+                    <div class='form_button_container'>
+                        <button type="button" class="secondary_btn common_btn" @onclick="GoBack">Back</button>
+                        <button type="button" class="secondary_btn common_btn" @onclick='EditModeActive'>Edit</button>
+                    </div>
+                }
+            </div>
+
+
+
+        <FluentValidationValidator />
+
+        <div class="row">
+            <div class="col-xl-4 col-md-6 col-12">
+                <div class="form_label_field_cont">
+                    <label for="EthencityName" class="form-label">Ethnicity<span class='mandatory_label'>*</span></label>
+                    <InputText class="form-control rounded-0" @bind-Value="@ethnicityRequestData!.Name" placeholder="Ethnicity" readonly="@ethencityViewOnly" />
+                    <ValidationMessage For="@(() => ethnicityRequestData!.Name)" class="errortext" />
+
+                </div>
+            </div>
+
+            @if (SaveEditButton != Operation.Create)
+            {
+                <div class="col-xl-4 col-md-6 col-12">
+                    <div class="form_label_field_cont">
+                        <label for="CreatedOn" class="form-label">Ethnicity Creation Date</label>
+                        <input class="form-control" id="CreatedDate" 
+                               value="@(ethnicityRequestData!.CreatedDate?.ToString("dd MMM, yyyy") ?? "")" placeholder='Created Date' readonly />
+                    </div>
+                </div>
+            }
+
+
+        </div>
+
+    </div>
+        @if(SaveEditButton != Operation.View)
+        {
+                <div class='form_button_container @actionButtonVisibleCss'>
+                <button type="button" class="secondary_btn common_btn" @onclick="BackConfirmation">Cancel</button>
+                <button type="submit" class="primary_btn common_btn" disabled="@ethencityViewOnly">Save Ethnicity</button>
+            </div>
+        }
+
+    
+</EditForm>
